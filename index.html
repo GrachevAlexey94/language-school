@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кицунэ — бесплатная школа английского и японского</title>
+  <meta name="description" content="Кицунэ — бесплатная онлайн-школа английского и японского языков. Тест уровня, короткие уроки по 5 минут, опыт и лисьи хвосты за каждый день практики.">
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="sakura" aria-hidden="true"></div>
+
+  <!-- Шапка -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a href="#top" class="logo" aria-label="Кицунэ — на главную">
+        <img src="img/logo.png" alt="" width="44" height="44">
+        <span class="logo__text">Кицунэ<small>бесплатная школа</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Основное меню">
+        <a href="#how">Как это работает</a>
+        <a href="#test">Тест уровня</a>
+        <a href="#learn">Уроки</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#faq">Вопросы</a>
+        <a href="#test" class="btn btn--primary nav__cta">Пройти тест</a>
+      </nav>
+      <div class="stats" aria-label="Ваш прогресс">
+        <span class="stats__item" title="Дней подряд"><span aria-hidden="true">🔥</span> <b data-stat="streak">0</b></span>
+        <span class="stats__item" title="Опыт"><span aria-hidden="true">⭐</span> <b data-stat="xp">0</b></span>
+        <span class="stats__item" title="Лисьи хвосты"><span aria-hidden="true">🦊</span> <b data-stat="tails">1</b>/9</span>
+      </div>
+      <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Главный экран -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <div class="hero__content reveal">
+          <p class="eyebrow">Бесплатно. Навсегда.</p>
+          <h1>Английский и японский <br>по&nbsp;5&nbsp;минут <span class="accent-jp">в&nbsp;день</span></h1>
+          <p class="hero__lead">Пройдите тест, узнайте свой уровень и учитесь короткими уроками-играми. Без оплаты, без подписок и без рекламы.</p>
+          <div class="hero__actions">
+            <a href="#test" class="btn btn--primary btn--lg">Узнать свой уровень</a>
+            <a href="#learn" class="btn btn--ghost btn--lg">Начать с нуля</a>
+          </div>
+          <ul class="hero__stats">
+            <li><strong>0 ₽</strong><span>за всё обучение</span></li>
+            <li><strong>2 языка</strong><span>английский и японский</span></li>
+            <li><strong>5 минут</strong><span>на один урок</span></li>
+          </ul>
+        </div>
+        <div class="hero__visual reveal" aria-hidden="true">
+          <div class="hero__card hero__card--en">
+            <span class="hero__glyph">Hello!</span>
+            <span class="hero__caption">Английский</span>
+          </div>
+          <div class="hero__fox"><img src="img/logo.png" alt=""></div>
+          <div class="hero__card hero__card--jp">
+            <span class="hero__glyph" lang="ja">こんにちは</span>
+            <span class="hero__caption">Японский</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Как это работает -->
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Как это работает</p>
+          <h2>Учёба как игра</h2>
+          <p>Короткие задания, мгновенная проверка и награды за каждый день практики.</p>
+        </div>
+        <div class="steps">
+          <div class="step reveal">
+            <span class="step__num">1</span>
+            <h3>Тест уровня</h3>
+            <p>15 вопросов от простых к сложным. Узнаете свой уровень: от A1 до C1 в английском и от N5 до N1 в японском.</p>
+          </div>
+          <div class="step reveal">
+            <span class="step__num">2</span>
+            <h3>Свой путь</h3>
+            <p>Темы ниже вашего уровня откроются сразу. Не нужно заново проходить то, что вы уже знаете.</p>
+          </div>
+          <div class="step reveal">
+            <span class="step__num">3</span>
+            <h3>Уроки по 5 минут</h3>
+            <p>Выбирайте ответ или собирайте фразы из слов. За каждый верный ответ вы получаете опыт.</p>
+          </div>
+          <div class="step reveal">
+            <span class="step__num">4</span>
+            <h3>Девять хвостов</h3>
+            <p>По легенде мудрая лиса-кицунэ отращивает до девяти хвостов. Каждые 100 очков опыта дают вашей лисе новый хвост.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Тест уровня -->
+    <section class="section section--tint" id="test">
+      <div class="container container--narrow">
+        <div class="section__head reveal">
+          <p class="eyebrow">Тест уровня</p>
+          <h2>Какой у вас уровень?</h2>
+          <p>Займёт около 5 минут. Если не знаете ответ, не угадывайте: нажмите «Не знаю».</p>
+        </div>
+
+        <div class="panel" id="quiz">
+          <!-- Шаг 1: выбор языка -->
+          <div class="quiz__screen" data-screen="start">
+            <p class="panel__title">Какой язык проверяем?</p>
+            <div class="lang-pick">
+              <button class="lang-btn lang-btn--en" data-quiz-lang="en">
+                <span class="lang-btn__flag">EN</span>
+                <span><b>Английский</b><small>уровни A1–C1</small></span>
+              </button>
+              <button class="lang-btn lang-btn--jp" data-quiz-lang="jp">
+                <span class="lang-btn__flag" lang="ja">日本</span>
+                <span><b>Японский</b><small>уровни N5–N1</small></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Шаг 2: вопросы -->
+          <div class="quiz__screen" data-screen="question" hidden>
+            <div class="progress"><div class="progress__bar" id="quiz-bar"></div></div>
+            <p class="quiz__counter" id="quiz-counter"></p>
+            <p class="task__q" id="quiz-q"></p>
+            <div class="options" id="quiz-options"></div>
+            <button class="btn btn--link" id="quiz-skip">Не знаю</button>
+          </div>
+
+          <!-- Шаг 3: результат -->
+          <div class="quiz__screen quiz__result" data-screen="result" hidden>
+            <img src="img/logo.png" alt="" class="quiz__fox">
+            <p class="quiz__lang" id="result-lang"></p>
+            <p class="quiz__level" id="result-level"></p>
+            <p class="quiz__desc" id="result-desc"></p>
+            <div class="hero__actions hero__actions--center">
+              <a href="#learn" class="btn btn--primary btn--lg" id="result-go">Перейти к урокам</a>
+              <button class="btn btn--ghost btn--lg" id="quiz-restart">Пройти ещё раз</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Путь обучения -->
+    <section class="section" id="learn">
+      <div class="container container--narrow">
+        <div class="section__head reveal">
+          <p class="eyebrow">Уроки</p>
+          <h2>Ваш путь</h2>
+          <p>Проходите темы по порядку. Каждая открывает следующую.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab tab--en is-active" role="tab" aria-selected="true" data-path-lang="en">Английский</button>
+          <button class="tab tab--jp" role="tab" aria-selected="false" data-path-lang="jp">Японский</button>
+        </div>
+        <p class="path__level" id="path-level"></p>
+        <ol class="path" id="path"></ol>
+      </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="section section--tint" id="reviews">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Отзывы</p>
+          <h2>Что говорят ученики</h2>
+        </div>
+        <div class="reviews">
+          <figure class="review reveal">
+            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
+            <blockquote>Каждое утро в метро прохожу урок японского. Серия уже 60 дней, а у моей лисы пять хвостов!</blockquote>
+            <figcaption><b>Мария К.</b><span class="tag tag--jp">Японский</span></figcaption>
+          </figure>
+          <figure class="review reveal">
+            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
+            <blockquote>Тест показал B1, и я сразу начал с «Путешествий», а не с алфавита. Удобно, что не надо проходить то, что уже знаешь.</blockquote>
+            <figcaption><b>Игорь П.</b><span class="tag tag--en">Английский</span></figcaption>
+          </figure>
+          <figure class="review reveal">
+            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
+            <blockquote>Не верила, что бесплатно может быть без подвоха. Ни рекламы, ни подписки, просто учишься.</blockquote>
+            <figcaption><b>Елена В.</b><span class="tag tag--en">Английский</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Частые вопросы -->
+    <section class="section" id="faq">
+      <div class="container container--narrow">
+        <div class="section__head reveal">
+          <p class="eyebrow">FAQ</p>
+          <h2>Частые вопросы</h2>
+        </div>
+        <div class="faq">
+          <details class="faq__item reveal">
+            <summary>Это правда бесплатно?</summary>
+            <p>Да. Все тесты и уроки бесплатны. У нас нет платных тарифов, подписок и рекламы.</p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Нужна ли регистрация?</summary>
+            <p>Нет. Ваш прогресс, опыт и серия дней сохраняются в браузере на этом устройстве.</p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Насколько точен тест уровня?</summary>
+            <p>Тест даёт ориентир, чтобы вы начали с подходящей темы. Это не официальный экзамен вроде IELTS или JLPT, но уровни соответствуют их шкалам.</p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Я никогда не учил язык. С чего начать?</summary>
+            <p>Нажмите «Начать с нуля» и откройте первую тему. Для японского это хирагана, для английского приветствия.</p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Как работает серия дней?</summary>
+            <p>Пройдите хотя бы один урок за день, и серия вырастет на один. Если пропустить день, серия начнётся заново.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Призыв -->
+    <section class="section section--signup">
+      <div class="container cta reveal">
+        <img src="img/logo.png" alt="" class="cta__fox" aria-hidden="true">
+        <h2>Ваша лиса ждёт первый хвост</h2>
+        <p>Пять минут сегодня, и вы уже на пути к новому языку.</p>
+        <a href="#test" class="btn btn--primary btn--lg">Пройти тест уровня</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Урок (модальное окно) -->
+  <div class="lesson" id="lesson" role="dialog" aria-modal="true" aria-labelledby="lesson-title" hidden>
+    <div class="lesson__box">
+      <div class="lesson__top">
+        <button class="lesson__close" id="lesson-close" aria-label="Закрыть урок">✕</button>
+        <div class="progress"><div class="progress__bar" id="lesson-bar"></div></div>
+      </div>
+      <p class="lesson__title" id="lesson-title"></p>
+      <p class="task__q" id="lesson-q"></p>
+      <div id="lesson-body"></div>
+      <div class="lesson__foot" id="lesson-foot">
+        <p class="lesson__feedback" id="lesson-feedback" aria-live="polite"></p>
+        <button class="btn btn--primary btn--lg" id="lesson-check" disabled>Проверить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Подвал -->
+  <footer class="footer" id="contacts">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a href="#top" class="logo logo--light">
+          <img src="img/logo.png" alt="" width="40" height="40">
+          <span class="logo__text">Кицунэ<small>бесплатная школа</small></span>
+        </a>
+        <p>Бесплатная школа английского и японского языков.</p>
+      </div>
+      <div>
+        <h3>Контакты</h3>
+        <ul>
+          <li><a href="mailto:hello@kitsune-school.ru">hello@kitsune-school.ru</a></li>
+          <li>Отвечаем в будни с 10:00 до 19:00</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Адрес</h3>
+        <address>г. Москва, ул. Пушкина, д. 10,<br>офис 305<br>Разговорные встречи по субботам</address>
+      </div>
+      <div>
+        <h3>Мы в соцсетях</h3>
+        <div class="socials">
+          <a href="#" aria-label="ВКонтакте">VK</a>
+          <a href="#" aria-label="Telegram">TG</a>
+          <a href="#" aria-label="YouTube">YT</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year">2026</span> Языковая школа «Кицунэ»</span>
+      <a href="#top">Наверх ↑</a>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
