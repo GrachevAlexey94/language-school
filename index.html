@@ -58,6 +58,7 @@
       <nav class="nav" id="nav" aria-label="Основное меню">
         <a href="#test">Тест уровня</a>
         <a href="#learn">Уроки</a>
+        <a href="#book">Учебник</a>
         <a href="#words">Слова</a>
         <a href="#kana">Азбука</a>
         <a href="#reviews">Отзывы</a>
@@ -235,8 +236,20 @@
       </div>
     </section>
 
+    <!-- Учебник японского -->
+    <section class="section section--tint" id="book">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Японский · 23 главы</p>
+          <h2>Учебник японского</h2>
+          <p>Пошаговый курс грамматики от первых фраз до вежливой речи. В каждой главе диалог из жизни студентки Ани в Японии, разбор грамматики и упражнения.</p>
+        </div>
+        <div class="book" id="book-parts"></div>
+      </div>
+    </section>
+
     <!-- Карточки слов -->
-    <section class="section section--tint" id="words">
+    <section class="section" id="words">
       <div class="container">
         <div class="section__head reveal">
           <p class="eyebrow">Карточки</p>
@@ -254,7 +267,7 @@
     </section>
 
     <!-- Азбука -->
-    <section class="section" id="kana">
+    <section class="section section--tint" id="kana">
       <div class="container">
         <div class="section__head reveal">
           <p class="eyebrow" lang="ja">あ · ア</p>
@@ -274,7 +287,7 @@
     </section>
 
     <!-- Отзывы -->
-    <section class="section section--tint" id="reviews">
+    <section class="section" id="reviews">
       <div class="container container--narrow">
         <div class="section__head reveal">
           <p class="eyebrow">Отзывы</p>
@@ -289,7 +302,7 @@
     </section>
 
     <!-- Частые вопросы -->
-    <section class="section" id="faq">
+    <section class="section section--tint" id="faq">
       <div class="container container--narrow">
         <div class="section__head reveal">
           <p class="eyebrow">FAQ</p>
@@ -331,6 +344,26 @@
     </section>
   </main>
 
+  <!-- Глава учебника -->
+  <div class="lesson" id="chapter" role="dialog" aria-modal="true" aria-labelledby="chapter-title" hidden>
+    <div class="lesson__box chapter__box">
+      <div class="lesson__top">
+        <button class="lesson__close" id="chapter-close" aria-label="Закрыть главу">✕</button>
+        <p class="lesson__title" id="chapter-num"></p>
+      </div>
+      <h3 class="chapter__title" id="chapter-title"></h3>
+      <h4 class="chapter__h">Диалог</h4>
+      <div class="dialog" id="chapter-dialog" lang="ja"></div>
+      <button class="btn btn--link" id="chapter-tr">Показать перевод</button>
+      <h4 class="chapter__h">Грамматика</h4>
+      <div class="grammar" id="chapter-grammar"></div>
+      <div class="lesson__foot">
+        <p class="lesson__feedback" id="chapter-status"></p>
+        <button class="btn btn--primary btn--lg" id="chapter-go">Упражнения</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Урок (модальное окно) -->
   <div class="lesson" id="lesson" role="dialog" aria-modal="true" aria-labelledby="lesson-title" hidden>
     <div class="lesson__box">
@@ -362,7 +395,8 @@
         <h3>Учиться</h3>
         <ul>
           <li><a href="#test">Тест уровня</a></li>
-          <li><a href="#learn">Уроки</a></li>
+          <li><a href="#learn">Уроки</a>
+        <a href="#book">Учебник</a></li>
           <li><a href="#words">Слова</a></li>
           <li><a href="#kana">Азбука</a></li>
         </ul>
@@ -384,6 +418,7 @@
 
   <script src="js/data.js"></script>
   <script src="js/course.js"></script>
+  <script src="js/textbook.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
