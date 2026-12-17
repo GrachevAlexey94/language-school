@@ -164,6 +164,20 @@
   }
   function setLangAttr(node, lang) { if (lang === 'jp') node.lang = 'ja'; }
 
+  /* Русская транскрипция под японским текстом */
+  var RU = window.KitsuneRu;
+  RU.addWords([].concat.apply([], window.KITSUNE_COURSE.jp.map(function (lvl) {
+    return [].concat.apply([], lvl.map(function (t) { return t.words; }));
+  })));
+  function addRu(node, text, tag) {
+    var ru = RU.ruFor(text);
+    if (!ru) return;
+    var span = el(tag || 'span', 'ru-tr', ru);
+    span.lang = 'ru';
+    span.title = 'Как произносится';
+    node.appendChild(span);
+  }
+
   /* ===================== Тест уровня ===================== */
   var quiz = document.getElementById('quiz');
   var quizLang = null;
@@ -196,11 +210,13 @@
     var q = document.getElementById('quiz-q');
     q.textContent = item.q;
     setLangAttr(q, quizLang);
+    if (quizLang === 'jp' && !/^Как читается/.test(item.q)) addRu(q, item.q);
     var box = document.getElementById('quiz-options');
     box.innerHTML = '';
     item.options.forEach(function (text, idx) {
       var b = el('button', 'option', text);
       setLangAttr(b, quizLang);
+      if (quizLang === 'jp') addRu(b, text);
       b.addEventListener('click', function () { answerQuestion(idx); });
       box.appendChild(b);
     });
@@ -519,6 +535,7 @@
     lessonQ.hidden = false;
     lessonQ.textContent = task.q;
     setLangAttr(lessonQ, lesson.lang);
+    if (lesson.lang === 'jp' && !task.noRu && !/^Как читается/.test(task.q)) addRu(lessonQ, task.q);
     lessonBody.innerHTML = '';
     lessonCheck.textContent = 'Проверить';
     lessonCheck.disabled = true;
@@ -534,6 +551,7 @@
     task.options.forEach(function (text, idx) {
       var b = el('button', 'option', text);
       setLangAttr(b, lesson.lang);
+      if (lesson.lang === 'jp' && !task.noRu) addRu(b, text);
       b.addEventListener('click', function () {
         if (lesson.checked) return;
         selected = idx;
@@ -563,11 +581,13 @@
     shuffle(task.answer.concat(task.extra || [])).forEach(function (word) {
       var chip = el('button', 'chip', word);
       setLangAttr(chip, lesson.lang);
+      if (lesson.lang === 'jp') addRu(chip, word);
       chip.addEventListener('click', function () {
         if (lesson.checked) return;
         chip.disabled = true;
         var placed = el('button', 'chip', word);
         setLangAttr(placed, lesson.lang);
+        if (lesson.lang === 'jp') addRu(placed, word);
         picked.push(word);
         placed.addEventListener('click', function () {
           if (lesson.checked) return;
@@ -693,6 +713,7 @@
       if (opts.ja) r.lang = 'ja';
       front.appendChild(r);
     }
+    if (opts.ja && opts.ru !== false) addRu(front, opts.sub || opts.front);
     if (opts.hint) front.appendChild(el('span', 'word__hint', opts.hint));
     var back = el('span', 'word__face word__face--back');
     back.appendChild(el('span', 'word__tr', opts.back));
@@ -783,6 +804,7 @@
       var card = flipCard({
         key: kanaKey(k),
         cls: 'word--kana',
+        ru: false,
         front: k.ch,
         back: k.ru,
         backSub: k.ro,
@@ -894,6 +916,7 @@
       row.appendChild(who);
       var txt = el('div');
       txt.appendChild(el('div', 'dialog__jp', line[1]));
+      addRu(txt, line[1], 'div');
       var ru = el('div', 'dialog__ru', line[2]);
       ru.lang = 'ru';
       txt.appendChild(ru);
@@ -911,6 +934,7 @@
       card.appendChild(el('p', null, g[1]));
       var ex = el('div', 'gram__ex', g[2]);
       ex.lang = 'ja';
+      addRu(ex, g[2], 'span');
       var exRu = el('small', null, g[3]);
       exRu.lang = 'ru';
       ex.appendChild(exRu);

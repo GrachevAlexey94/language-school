@@ -748,3 +748,22 @@ header, main, footer { position: relative; z-index: 1; }
   .stats { gap: 6px; }
   .stats__item:nth-child(2) { display: none; }
 }
+
+/* ===== Русская транскрипция ===== */
+.ru-tr {
+  display: block;
+  font-size: .82em;
+  font-weight: 500;
+  font-style: italic;
+  color: #b4560a;
+  letter-spacing: .01em;
+  margin-top: 2px;
+}
+.task__q .ru-tr { font-size: .75em; margin-top: 4px; }
+.option .ru-tr { font-size: .8em; }
+.option.is-correct .ru-tr, .option.is-wrong .ru-tr, .option.is-selected .ru-tr { color: inherit; opacity: .8; }
+.chip .ru-tr { font-size: .72em; margin-top: 0; }
+.dialog .ru-tr { font-size: .9rem; }
+.gram__ex .ru-tr { font-size: .9rem; }
+.word__face .ru-tr { font-size: .85rem; }
+.hero__ru { font-size: .85rem; font-style: italic; color: #b4560a; }
