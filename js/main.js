@@ -123,17 +123,25 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sakura = document.querySelector('.sakura');
   if (sakura && !reduceMotion) {
-    var count = window.innerWidth < 600 ? 8 : 16;
+    var count = window.innerWidth < 600 ? 10 : 20;
     for (var i = 0; i < count; i++) {
       var p = document.createElement('span');
-      var size = 8 + Math.random() * 10;
+      var flower = Math.random() < 0.18; // иногда падает целый цветок
+      var size = flower ? 28 + Math.random() * 14 : 22 + Math.random() * 16;
       p.className = 'petal';
+      p.innerHTML = '<span class="petal__inner"><svg viewBox="0 0 10 10"><use href="#sakura-' +
+        (flower ? 'flower' : 'petal') + '" width="10" height="10"/></svg></span>';
       p.style.left = Math.random() * 100 + 'vw';
       p.style.width = size + 'px';
-      p.style.height = size * 0.8 + 'px';
-      p.style.animationDuration = 10 + Math.random() * 12 + 's';
-      p.style.animationDelay = -Math.random() * 20 + 's';
-      p.style.opacity = 0.35 + Math.random() * 0.45;
+      p.style.height = size + 'px';
+      p.style.setProperty('--sway', (30 + Math.random() * 70) * (Math.random() < 0.5 ? -1 : 1) + 'px');
+      p.style.setProperty('--rot', Math.round(Math.random() * 360) + 'deg');
+      p.style.animationDuration = 12 + Math.random() * 14 + 's';
+      p.style.animationDelay = -Math.random() * 26 + 's';
+      p.style.opacity = 0.55 + Math.random() * 0.4;
+      var inner = p.firstChild;
+      inner.style.animationDuration = 2 + Math.random() * 3 + 's';
+      inner.style.animationDelay = -Math.random() * 3 + 's';
       sakura.appendChild(p);
     }
   }
