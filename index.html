@@ -19,10 +19,10 @@
         <span class="logo__text">Кицунэ<small>бесплатная школа</small></span>
       </a>
       <nav class="nav" id="nav" aria-label="Основное меню">
-        <a href="#how">Как это работает</a>
         <a href="#test">Тест уровня</a>
         <a href="#learn">Уроки</a>
         <a href="#words">Слова</a>
+        <a href="#kana">Азбука</a>
         <a href="#reviews">Отзывы</a>
         <a href="#faq">Вопросы</a>
         <a href="#test" class="btn btn--primary nav__cta">Пройти тест</a>
@@ -158,13 +158,23 @@
         <div class="section__head reveal">
           <p class="eyebrow">Уроки</p>
           <h2>Ваш путь</h2>
-          <p>Проходите темы по порядку. Каждая открывает следующую.</p>
+          <p>На каждом уровне 4 темы по 3 урока и практика. Пройдите все темы, и откроется следующий уровень.</p>
         </div>
         <div class="tabs" role="tablist">
           <button class="tab tab--en is-active" role="tab" aria-selected="true" data-path-lang="en">Английский</button>
           <button class="tab tab--jp" role="tab" aria-selected="false" data-path-lang="jp">Японский</button>
         </div>
         <p class="path__level" id="path-level"></p>
+        <div class="daily" id="daily-goal">
+          <div class="daily__info">
+            <span class="daily__icon" aria-hidden="true">🎯</span>
+            <div>
+              <b data-goal-text></b>
+              <div class="progress"><div class="progress__bar"></div></div>
+            </div>
+          </div>
+          <button class="btn btn--primary" id="daily-btn">Тренировка дня</button>
+        </div>
         <ol class="path" id="path"></ol>
       </div>
     </section>
@@ -187,8 +197,28 @@
       </div>
     </section>
 
+    <!-- Азбука -->
+    <section class="section" id="kana">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow" lang="ja">あ · ア</p>
+          <h2>Хирагана и катакана</h2>
+          <p>Две японские азбуки по 46 знаков. Переворачивайте карточки, отмечайте выученные знаки и проверяйте себя в тренировке.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab tab--jp is-active" role="tab" aria-selected="true" data-kana="hiragana">Хирагана</button>
+          <button class="tab tab--jp" role="tab" aria-selected="false" data-kana="katakana">Катакана</button>
+        </div>
+        <div class="kana__bar">
+          <p class="words__count" id="kana-count" aria-live="polite"></p>
+          <button class="btn btn--primary" id="kana-train">Тренировка: 10 знаков</button>
+        </div>
+        <div class="kana-grid" id="kana-grid" lang="ja"></div>
+      </div>
+    </section>
+
     <!-- Отзывы -->
-    <section class="section" id="reviews">
+    <section class="section section--tint" id="reviews">
       <div class="container container--narrow">
         <div class="section__head reveal">
           <p class="eyebrow">Отзывы</p>
@@ -203,7 +233,7 @@
     </section>
 
     <!-- Частые вопросы -->
-    <section class="section section--tint" id="faq">
+    <section class="section" id="faq">
       <div class="container container--narrow">
         <div class="section__head reveal">
           <p class="eyebrow">FAQ</p>
@@ -299,7 +329,7 @@
   </footer>
 
   <script src="js/data.js"></script>
-  <script src="js/words.js"></script>
+  <script src="js/course.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
