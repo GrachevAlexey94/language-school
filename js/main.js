@@ -443,7 +443,7 @@
     lessonBody.innerHTML = '';
     var box = el('div', 'lesson__done');
     var fox = el('img');
-    fox.src = 'img/logo.svg';
+    fox.src = 'img/logo.png';
     fox.alt = '';
     fox.className = 'quiz__fox';
     box.appendChild(fox);
