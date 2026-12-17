@@ -11,7 +11,7 @@
   var state = load();
 
   function load() {
-    var base = { xp: 0, streak: 0, lastDay: null, level: {}, prog: { en: {}, jp: {} }, today: { day: null, n: 0 }, known: {} };
+    var base = { xp: 0, streak: 0, lastDay: null, level: {}, prog: { en: {}, jp: {} }, today: { day: null, n: 0 }, known: {}, book: {} };
     try {
       var saved = JSON.parse(localStorage.getItem(STORE_KEY));
       if (saved) {
@@ -20,6 +20,7 @@
         base.lastDay = saved.lastDay || null;
         base.level = saved.level || {};
         base.known = saved.known || {};
+        base.book = saved.book || {};
         base.prog = { en: (saved.prog && saved.prog.en) || {}, jp: (saved.prog && saved.prog.jp) || {} };
         base.today = saved.today || base.today;
       }
@@ -163,6 +164,20 @@
   }
   function setLangAttr(node, lang) { if (lang === 'jp') node.lang = 'ja'; }
 
+  /* Русская транскрипция под японским текстом */
+  var RU = window.KitsuneRu;
+  RU.addWords([].concat.apply([], window.KITSUNE_COURSE.jp.map(function (lvl) {
+    return [].concat.apply([], lvl.map(function (t) { return t.words; }));
+  })));
+  function addRu(node, text, tag) {
+    var ru = RU.ruFor(text);
+    if (!ru) return;
+    var span = el(tag || 'span', 'ru-tr', ru);
+    span.lang = 'ru';
+    span.title = 'Как произносится';
+    node.appendChild(span);
+  }
+
   /* ===================== Тест уровня ===================== */
   var quiz = document.getElementById('quiz');
   var quizLang = null;
@@ -195,11 +210,13 @@
     var q = document.getElementById('quiz-q');
     q.textContent = item.q;
     setLangAttr(q, quizLang);
+    if (quizLang === 'jp' && !/^Как читается/.test(item.q)) addRu(q, item.q);
     var box = document.getElementById('quiz-options');
     box.innerHTML = '';
     item.options.forEach(function (text, idx) {
       var b = el('button', 'option', text);
       setLangAttr(b, quizLang);
+      if (quizLang === 'jp') addRu(b, text);
       b.addEventListener('click', function () { answerQuestion(idx); });
       box.appendChild(b);
     });
@@ -247,6 +264,7 @@
     showScreen('result');
     setPathLang(quizLang);
     setWordsLang(quizLang);
+    renderBook();
   }
 
   document.getElementById('quiz-restart').addEventListener('click', function () { showScreen('start'); });
@@ -517,6 +535,7 @@
     lessonQ.hidden = false;
     lessonQ.textContent = task.q;
     setLangAttr(lessonQ, lesson.lang);
+    if (lesson.lang === 'jp' && !task.noRu && !/^Как читается/.test(task.q)) addRu(lessonQ, task.q);
     lessonBody.innerHTML = '';
     lessonCheck.textContent = 'Проверить';
     lessonCheck.disabled = true;
@@ -532,6 +551,7 @@
     task.options.forEach(function (text, idx) {
       var b = el('button', 'option', text);
       setLangAttr(b, lesson.lang);
+      if (lesson.lang === 'jp' && !task.noRu) addRu(b, text);
       b.addEventListener('click', function () {
         if (lesson.checked) return;
         selected = idx;
@@ -561,11 +581,13 @@
     shuffle(task.answer.concat(task.extra || [])).forEach(function (word) {
       var chip = el('button', 'chip', word);
       setLangAttr(chip, lesson.lang);
+      if (lesson.lang === 'jp') addRu(chip, word);
       chip.addEventListener('click', function () {
         if (lesson.checked) return;
         chip.disabled = true;
         var placed = el('button', 'chip', word);
         setLangAttr(placed, lesson.lang);
+        if (lesson.lang === 'jp') addRu(placed, word);
         picked.push(word);
         placed.addEventListener('click', function () {
           if (lesson.checked) return;
@@ -691,6 +713,7 @@
       if (opts.ja) r.lang = 'ja';
       front.appendChild(r);
     }
+    if (opts.ja && opts.ru !== false) addRu(front, opts.sub || opts.front);
     if (opts.hint) front.appendChild(el('span', 'word__hint', opts.hint));
     var back = el('span', 'word__face word__face--back');
     back.appendChild(el('span', 'word__tr', opts.back));
@@ -781,6 +804,7 @@
       var card = flipCard({
         key: kanaKey(k),
         cls: 'word--kana',
+        ru: false,
         front: k.ch,
         back: k.ru,
         backSub: k.ro,
@@ -817,10 +841,156 @@
     reviewLink.hidden = false;
   }
 
+  /* ===================== Учебник японского ===================== */
+  var BOOK = window.KITSUNE_BOOK;
+  var bookParts = document.getElementById('book-parts');
+  var chapterEl = document.getElementById('chapter');
+  var chapterDialog = document.getElementById('chapter-dialog');
+  var currentChapter = -1;
+  var chapterFocus = null;
+
+  function chapterDone(i) { return !!state.book[i]; }
+  function chapterOpen(i) {
+    var tl = testLevel('jp');
+    if (i === 0 || chapterDone(i) || chapterDone(i - 1)) return true;
+    if (BOOK[i].part === 1 && tl >= 0) return true; // тест засчитал N5
+    return tl >= 1;                                 // тест засчитал N4
+  }
+
+  function bookTasks(ch) {
+    return ch.t.map(function (t) {
+      if (Array.isArray(t)) {
+        var options = shuffle(t[1]);
+        return { type: 'choice', q: t[0], options: options, answer: options.indexOf(t[1][0]) };
+      }
+      return { type: 'build', q: t.q, answer: t.b, extra: t.x };
+    });
+  }
+
+  function renderBook() {
+    bookParts.innerHTML = '';
+    [[1, 'Часть 1 · N5', 'Главы 1–12: знакомство, покупки, глаголы, прилагательные, て-форма, простая речь.'],
+     [2, 'Часть 2 · N4', 'Главы 13–23: потенциальная форма, просьбы, вежливая речь, залоги.']].forEach(function (part) {
+      var box = el('div', 'book__part');
+      box.appendChild(el('h3', null, part[1]));
+      box.appendChild(el('p', null, part[2]));
+      var list = el('ol', 'book__list');
+      BOOK.forEach(function (ch, i) {
+        if (ch.part !== part[0]) return;
+        var open = chapterOpen(i);
+        var done = chapterDone(i);
+        var status = done ? 'done' : open ? 'current' : 'locked';
+        var li = el('li');
+        var btn = el('button', 'chap chap--' + status);
+        btn.disabled = !open;
+        btn.appendChild(el('span', 'chap__num', done ? '✓' : String(i + 1)));
+        var text = el('span', 'chap__text');
+        text.appendChild(el('b', null, (open ? '' : '🔒 ') + 'Глава ' + (i + 1) + '. ' + ch.title));
+        var gs = el('small', null, ch.g.map(function (g) { return g[0]; }).join(' · '));
+        gs.lang = 'ja';
+        text.appendChild(gs);
+        btn.appendChild(text);
+        btn.addEventListener('click', function () { openChapter(i); });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+      bookParts.appendChild(box);
+    });
+  }
+
+  function openChapter(i) {
+    var ch = BOOK[i];
+    currentChapter = i;
+    chapterFocus = document.activeElement;
+    document.getElementById('chapter-num').textContent = 'Глава ' + (i + 1) + ' из ' + BOOK.length + ' · Часть ' + ch.part;
+    document.getElementById('chapter-title').textContent = ch.title;
+
+    chapterDialog.innerHTML = '';
+    chapterDialog.classList.remove('show-tr');
+    document.getElementById('chapter-tr').textContent = 'Показать перевод';
+    ch.d.forEach(function (line) {
+      var row = el('div', 'dialog__line');
+      var who = el('span', 'dialog__who', line[0]);
+      who.lang = 'ru';
+      row.appendChild(who);
+      var txt = el('div');
+      txt.appendChild(el('div', 'dialog__jp', line[1]));
+      addRu(txt, line[1], 'div');
+      var ru = el('div', 'dialog__ru', line[2]);
+      ru.lang = 'ru';
+      txt.appendChild(ru);
+      row.appendChild(txt);
+      chapterDialog.appendChild(row);
+    });
+
+    var gram = document.getElementById('chapter-grammar');
+    gram.innerHTML = '';
+    ch.g.forEach(function (g) {
+      var card = el('div', 'gram');
+      var title = el('b', null, g[0]);
+      title.lang = 'ja';
+      card.appendChild(title);
+      card.appendChild(el('p', null, g[1]));
+      var ex = el('div', 'gram__ex', g[2]);
+      ex.lang = 'ja';
+      addRu(ex, g[2], 'span');
+      var exRu = el('small', null, g[3]);
+      exRu.lang = 'ru';
+      ex.appendChild(exRu);
+      card.appendChild(ex);
+      gram.appendChild(card);
+    });
+
+    document.getElementById('chapter-status').textContent = chapterDone(i)
+      ? 'Глава пройдена. Можно повторить упражнения.'
+      : 'Прочитайте диалог и грамматику, затем выполните упражнения.';
+    chapterEl.hidden = false;
+    document.body.classList.add('menu-open');
+    chapterEl.querySelector('.lesson__box').scrollTop = 0;
+    document.getElementById('chapter-close').focus();
+  }
+
+  function closeChapter() {
+    chapterEl.hidden = true;
+    document.body.classList.remove('menu-open');
+    if (chapterFocus) chapterFocus.focus();
+  }
+
+  document.getElementById('chapter-close').addEventListener('click', closeChapter);
+  chapterEl.addEventListener('click', function (e) { if (e.target === chapterEl) closeChapter(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !chapterEl.hidden) closeChapter();
+  });
+  document.getElementById('chapter-tr').addEventListener('click', function () {
+    var on = chapterDialog.classList.toggle('show-tr');
+    this.textContent = on ? 'Скрыть перевод' : 'Показать перевод';
+  });
+  document.getElementById('chapter-go').addEventListener('click', function () {
+    var i = currentChapter;
+    var ch = BOOK[i];
+    closeChapter();
+    openLesson({
+      lang: 'jp',
+      title: 'Учебник · глава ' + (i + 1) + '. ' + ch.title,
+      tasks: bookTasks(ch),
+      onFinish: function () {
+        var first = !chapterDone(i);
+        state.book[i] = 1;
+        renderBook();
+        if (!first) return '';
+        return i + 1 < BOOK.length
+          ? '🎉 Глава ' + (i + 1) + ' пройдена! Открыта глава ' + (i + 2) + '.'
+          : '🎉 Вы прошли весь учебник! おめでとう！';
+      }
+    });
+  });
+
   /* ===================== Старт ===================== */
   renderStats(false);
   renderPath();
   setWordsLang('en');
   renderKana();
+  renderBook();
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
