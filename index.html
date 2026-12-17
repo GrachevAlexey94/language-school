@@ -70,6 +70,10 @@
         <span class="stats__item" title="Опыт"><span aria-hidden="true">⭐</span> <b data-stat="xp">0</b></span>
         <span class="stats__item" title="Лисьи хвосты"><span aria-hidden="true">🦊</span> <b data-stat="tails">1</b>/9</span>
       </div>
+      <button class="account-btn" id="account-btn" type="button" aria-label="Войти в личный кабинет">
+        <span class="account-btn__pic" aria-hidden="true">👤</span>
+        <span class="account-btn__text">Войти</span>
+      </button>
       <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
         <span></span><span></span><span></span>
       </button>
@@ -316,7 +320,7 @@
           </details>
           <details class="faq__item reveal">
             <summary>Нужна ли регистрация?</summary>
-            <p>Нет. Ваш прогресс, опыт и серия дней сохраняются в браузере на этом устройстве.</p>
+            <p>Нет. Без входа прогресс, опыт и серия дней сохраняются в браузере на этом устройстве. Чтобы заниматься с телефона и компьютера и не терять прогресс, войдите в личный кабинет через Telegram.</p>
           </details>
           <details class="faq__item reveal">
             <summary>Насколько точен тест уровня?</summary>
@@ -365,6 +369,18 @@
     </div>
   </div>
 
+  <!-- Личный кабинет -->
+  <div class="lesson" id="account" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
+    <div class="lesson__box">
+      <div class="lesson__top">
+        <button class="lesson__close" id="account-close" aria-label="Закрыть личный кабинет">✕</button>
+        <p class="lesson__title">Кицунэ</p>
+      </div>
+      <h3 class="chapter__title" id="account-title">Личный кабинет</h3>
+      <div id="account-body"></div>
+    </div>
+  </div>
+
   <!-- Урок (модальное окно) -->
   <div class="lesson" id="lesson" role="dialog" aria-modal="true" aria-labelledby="lesson-title" hidden>
     <div class="lesson__box">
@@ -396,8 +412,8 @@
         <h3>Учиться</h3>
         <ul>
           <li><a href="#test">Тест уровня</a></li>
-          <li><a href="#learn">Уроки</a>
-        <a href="#book">Учебник</a></li>
+          <li><a href="#learn">Уроки</a></li>
+          <li><a href="#book">Учебник</a></li>
           <li><a href="#words">Слова</a></li>
           <li><a href="#kana">Азбука</a></li>
         </ul>
@@ -422,5 +438,6 @@
   <script src="js/translit.js"></script>
   <script src="js/textbook.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/account.js"></script>
 </body>
 </html>

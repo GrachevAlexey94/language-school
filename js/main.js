@@ -27,9 +27,19 @@
     } catch (e) { /* нет доступа к хранилищу */ }
     return base;
   }
+  var saveListeners = [];
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    saveListeners.forEach(function (cb) { cb(state); });
   }
+  // Доступ к прогрессу для личного кабинета (js/account.js)
+  window.KitsuneProgress = {
+    get: function () { return JSON.parse(JSON.stringify(state)); },
+    replace: function (data) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+    },
+    onSave: function (cb) { saveListeners.push(cb); }
+  };
 
   function dayKey(date) {
     var d = date || new Date();
