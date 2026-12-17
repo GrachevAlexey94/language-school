@@ -11,7 +11,7 @@
   var state = load();
 
   function load() {
-    var base = { xp: 0, streak: 0, lastDay: null, level: {}, done: { en: [], jp: [] } };
+    var base = { xp: 0, streak: 0, lastDay: null, level: {}, prog: { en: {}, jp: {} }, today: { day: null, n: 0 }, known: {} };
     try {
       var saved = JSON.parse(localStorage.getItem(STORE_KEY));
       if (saved) {
@@ -19,7 +19,9 @@
         base.streak = saved.streak || 0;
         base.lastDay = saved.lastDay || null;
         base.level = saved.level || {};
-        base.done = { en: (saved.done && saved.done.en) || [], jp: (saved.done && saved.done.jp) || [] };
+        base.known = saved.known || {};
+        base.prog = { en: (saved.prog && saved.prog.en) || {}, jp: (saved.prog && saved.prog.jp) || {} };
+        base.today = saved.today || base.today;
       }
     } catch (e) { /* нет доступа к хранилищу */ }
     return base;
@@ -225,22 +227,125 @@
     var levelText, desc;
     if (level < 0) {
       levelText = 'С нуля';
-      desc = 'Отличная точка старта! Начните с первой темы, и уже через неделю вы удивитесь своему прогрессу.';
+      desc = 'Отличная точка старта! Начните с первой темы уровня ' + lang.levels[0] + ', и уже через неделю вы удивитесь своему прогрессу.';
     } else {
       levelText = lang.levels[level] + ' · ' + lang.levelNames[level];
       desc = level === lang.levels.length - 1
         ? 'Впечатляет! Все темы открыты. Повторяйте сложные задания, чтобы держать язык в форме.'
-        : 'Темы до вашего уровня уже открыты. Продолжайте с темы «' + lang.units[level + 1].title + '».';
+        : 'Уровни до ' + lang.levels[level] + ' засчитаны. Продолжайте с уровня ' + lang.levels[level + 1] + ' в разделе «Уроки».';
     }
     document.getElementById('result-level').textContent = levelText;
     document.getElementById('result-desc').textContent = desc;
     showScreen('result');
     setPathLang(quizLang);
+    setWordsLang(quizLang);
   }
 
   document.getElementById('quiz-restart').addEventListener('click', function () { showScreen('start'); });
 
-  /* ===================== Путь обучения ===================== */
+  /* ===================== Курс: темы и уроки ===================== */
+  var COURSE = window.KITSUNE_COURSE;
+  var KANA = window.KITSUNE_KANA;
+  var LESSONS_PER_THEME = 3;
+  var DAILY_GOAL = 3;
+
+  function wTerm(lang, w) { return w[0]; }
+  function wReading(lang, w) { return lang === 'jp' ? w[1] : ''; }
+  function wTr(lang, w) { return lang === 'jp' ? w[2] : w[1]; }
+
+  // Узлы уровня: темы из курса + одна практика (грамматика) из data.js
+  function levelUnits(lang, lvl) {
+    var units = COURSE[lang][lvl].map(function (theme, i) {
+      return { key: lvl + '-' + i, title: theme.title, icon: theme.icon, total: LESSONS_PER_THEME, theme: theme };
+    });
+    var practice = DATA.languages[lang].units[lvl];
+    units.push({ key: lvl + '-p', title: 'Практика: ' + practice.title, icon: practice.icon, total: 1, practice: practice });
+    return units;
+  }
+
+  function progressOf(lang, key) { return (state.prog[lang] && state.prog[lang][key]) || 0; }
+  function unitDone(lang, unit) { return progressOf(lang, unit.key) >= unit.total; }
+  function testLevel(lang) { return state.level[lang] == null ? -1 : state.level[lang]; }
+  function levelComplete(lang, lvl) {
+    return levelUnits(lang, lvl).every(function (u) { return unitDone(lang, u); });
+  }
+  function levelPassed(lang, lvl) { return lvl <= testLevel(lang) || levelComplete(lang, lvl); }
+  function levelOpen(lang, lvl) { return lvl === 0 || levelPassed(lang, lvl - 1); }
+
+  function unitStatus(lang, lvl, idx) {
+    var units = levelUnits(lang, lvl);
+    var unit = units[idx];
+    if (unitDone(lang, unit)) return 'done';
+    if (!levelOpen(lang, lvl)) return 'locked';
+    if (lvl <= testLevel(lang) || idx === 0 || unitDone(lang, units[idx - 1])) return 'current';
+    return 'locked';
+  }
+
+  // Текущий уровень ученика: первый не пройденный
+  function currentLevel(lang) {
+    var n = DATA.languages[lang].levels.length;
+    for (var i = 0; i < n; i++) if (!levelPassed(lang, i)) return i;
+    return n - 1;
+  }
+
+  /* ---------- Генерация заданий ---------- */
+  function pickDistractors(correct, pool, count) {
+    var seen = {};
+    seen[correct] = true;
+    var out = [];
+    shuffle(pool).forEach(function (v) {
+      if (out.length < count && v && !seen[v]) { seen[v] = true; out.push(v); }
+    });
+    return out;
+  }
+
+  function makeChoice(q, correct, pool) {
+    var options = shuffle([correct].concat(pickDistractors(correct, pool, 3)));
+    return { type: 'choice', q: q, options: options, answer: options.indexOf(correct) };
+  }
+
+  function termLabel(lang, w, withReading) {
+    var r = wReading(lang, w);
+    return withReading && r ? wTerm(lang, w) + ' (' + r + ')' : wTerm(lang, w);
+  }
+
+  // dir: 'tr' — что значит слово, 'term' — как сказать, 'reading' — как читается
+  function wordTask(lang, w, dir, pool, withReading) {
+    if (dir === 'tr') {
+      return makeChoice('Что значит «' + termLabel(lang, w, withReading) + '»?', wTr(lang, w),
+        pool.map(function (p) { return wTr(lang, p); }));
+    }
+    if (dir === 'reading') {
+      return makeChoice('Как читается «' + wTerm(lang, w) + '»?', wReading(lang, w),
+        pool.filter(function (p) { return wReading(lang, p); }).map(function (p) { return wReading(lang, p); }));
+    }
+    return makeChoice('Как сказать «' + wTr(lang, w) + '»?', termLabel(lang, w, withReading),
+      pool.map(function (p) { return termLabel(lang, p, withReading); }));
+  }
+
+  function levelWords(lang, lvl) {
+    return COURSE[lang][lvl].reduce(function (all, t) { return all.concat(t.words); }, []);
+  }
+
+  function themeLessonTasks(lang, lvl, theme, lessonIdx) {
+    var pool = levelWords(lang, lvl);
+    var words = theme.words;
+    var tasks = [];
+    if (lessonIdx < 2) {
+      var part = words.slice(lessonIdx * 4, lessonIdx * 4 + 4);
+      part.forEach(function (w) { tasks.push(wordTask(lang, w, 'tr', pool, true)); });
+      shuffle(part).slice(0, 2).forEach(function (w) { tasks.push(wordTask(lang, w, 'term', pool, true)); });
+    } else {
+      shuffle(words).forEach(function (w, i) {
+        var dir = i % 2 ? 'term' : 'tr';
+        if (lang === 'jp' && wReading(lang, w) && i % 3 === 2) dir = 'reading';
+        tasks.push(wordTask(lang, w, dir, pool, false));
+      });
+    }
+    return tasks;
+  }
+
+  /* ---------- Путь ---------- */
   var pathLang = 'en';
   var pathEl = document.getElementById('path');
 
@@ -258,38 +363,101 @@
     renderPath();
   }
 
-  function unitStatus(lang, idx) {
-    var done = state.done[lang];
-    var level = state.level[lang] == null ? -1 : state.level[lang];
-    if (done.indexOf(idx) !== -1 || idx <= level) return 'done';
-    if (idx === 0 || done.indexOf(idx - 1) !== -1 || idx - 1 <= level) return 'current';
-    return 'locked';
-  }
+  function todayCount() { return state.today.day === dayKey() ? state.today.n : 0; }
 
   function renderPath() {
     var lang = DATA.languages[pathLang];
-    var level = state.level[pathLang];
-    document.getElementById('path-level').textContent = level == null
-      ? 'Пройдите тест, чтобы открыть темы по своему уровню, или начните с первой.'
-      : 'Ваш уровень по тесту: ' + (level < 0 ? 'с нуля' : lang.levels[level]);
+    var cur = currentLevel(pathLang);
+    var tl = state.level[pathLang];
+    document.getElementById('path-level').textContent =
+      'Сейчас вы на уровне ' + lang.levels[cur] + ' · ' + lang.levelNames[cur] +
+      (tl == null ? '. Пройдите тест, чтобы пропустить знакомые уровни.' : '');
+
+    var n = todayCount();
+    var goal = document.getElementById('daily-goal');
+    goal.querySelector('[data-goal-text]').textContent = n >= DAILY_GOAL
+      ? 'Цель дня выполнена: ' + n + ' ур. Так держать!'
+      : 'Цель дня: ' + n + ' из ' + DAILY_GOAL + ' уроков';
+    goal.querySelector('.progress__bar').style.width = Math.min(100, n / DAILY_GOAL * 100) + '%';
 
     pathEl.className = 'path path--' + pathLang;
     pathEl.innerHTML = '';
-    lang.units.forEach(function (unit, idx) {
-      var status = unitStatus(pathLang, idx);
-      var li = el('li', 'node node--' + status);
-      var btn = el('button', 'node__btn', status === 'locked' ? '🔒' : status === 'done' ? '✓' : unit.icon);
-      setLangAttr(btn, pathLang);
-      btn.disabled = status === 'locked';
-      btn.setAttribute('aria-label', unit.title + (status === 'locked' ? ' (закрыто)' : status === 'done' ? ' (пройдено, повторить)' : ''));
-      btn.addEventListener('click', function () { openLesson(pathLang, idx); });
-      var label = el('span', 'node__label', unit.title);
-      label.appendChild(el('small', null, lang.levels[unit.level]));
-      li.appendChild(btn);
-      li.appendChild(label);
-      pathEl.appendChild(li);
+    lang.levels.forEach(function (levelName, lvl) {
+      var units = levelUnits(pathLang, lvl);
+      var doneCount = units.filter(function (u) { return unitDone(pathLang, u); }).length;
+      var open = levelOpen(pathLang, lvl);
+      var head = el('li', 'path__head' + (open ? '' : ' is-locked'));
+      head.appendChild(el('b', null, (open ? '' : '🔒 ') + levelName + ' · ' + lang.levelNames[lvl]));
+      head.appendChild(el('small', null, levelPassed(pathLang, lvl) && lvl <= testLevel(pathLang) && doneCount < units.length
+        ? 'засчитан по тесту'
+        : 'тем пройдено: ' + doneCount + ' из ' + units.length));
+      pathEl.appendChild(head);
+
+      units.forEach(function (unit, idx) {
+        var status = unitStatus(pathLang, lvl, idx);
+        var count = progressOf(pathLang, unit.key);
+        var li = el('li', 'node node--' + status);
+        var btn = el('button', 'node__btn', status === 'locked' ? '🔒' : status === 'done' ? '✓' : unit.icon);
+        btn.disabled = status === 'locked';
+        btn.setAttribute('aria-label', unit.title + (status === 'locked' ? ' (закрыто)' : ', уроков пройдено ' + Math.min(count, unit.total) + ' из ' + unit.total));
+        btn.addEventListener('click', function () { startUnitLesson(pathLang, lvl, unit); });
+        var label = el('span', 'node__label', unit.title);
+        var crowns = '';
+        for (var i = 0; i < unit.total; i++) crowns += i < count ? '●' : '○';
+        label.appendChild(el('small', null, crowns));
+        li.appendChild(btn);
+        li.appendChild(label);
+        pathEl.appendChild(li);
+      });
     });
   }
+
+  function startUnitLesson(lang, lvl, unit) {
+    var count = progressOf(lang, unit.key);
+    var lessonIdx = count >= unit.total ? Math.floor(Math.random() * unit.total) : count;
+    var tasks = unit.practice
+      ? unit.practice.tasks
+      : themeLessonTasks(lang, lvl, unit.theme, lessonIdx);
+    var title = DATA.languages[lang].name + ' · ' + unit.title +
+      (unit.total > 1 ? ' · урок ' + (lessonIdx + 1) + ' из ' + unit.total : '');
+    openLesson({
+      lang: lang,
+      title: title,
+      tasks: tasks,
+      onFinish: function () {
+        var wasPassed = levelPassed(lang, lvl);
+        if (!state.prog[lang]) state.prog[lang] = {};
+        if (count < unit.total) state.prog[lang][unit.key] = count + 1;
+        var levels = DATA.languages[lang].levels;
+        if (!wasPassed && levelComplete(lang, lvl)) {
+          return lvl + 1 < levels.length
+            ? '🎉 Уровень ' + levels[lvl] + ' пройден! Открыт уровень ' + levels[lvl + 1] + '.'
+            : '🎉 Вы прошли весь курс! Вы настоящая кицунэ.';
+        }
+        return '';
+      }
+    });
+  }
+
+  // Тренировка дня: слова из уже открытых тем
+  document.getElementById('daily-btn').addEventListener('click', function () {
+    var lang = pathLang;
+    var lvl = currentLevel(lang);
+    var words = [];
+    for (var l = 0; l <= lvl; l++) {
+      levelUnits(lang, l).forEach(function (u) {
+        if (u.theme && (progressOf(lang, u.key) > 0 || l < lvl)) words = words.concat(u.theme.words);
+      });
+    }
+    if (words.length < 4) words = COURSE[lang][lvl][0].words.slice();
+    var pool = levelWords(lang, lvl).concat(words);
+    var tasks = shuffle(words).slice(0, 8).map(function (w, i) {
+      var dir = i % 2 ? 'term' : 'tr';
+      if (lang === 'jp' && wReading(lang, w) && i % 3 === 2) dir = 'reading';
+      return wordTask(lang, w, dir, pool, false);
+    });
+    openLesson({ lang: lang, title: DATA.languages[lang].name + ' · тренировка дня', tasks: tasks });
+  });
 
   /* ===================== Урок ===================== */
   var lessonEl = document.getElementById('lesson');
@@ -298,14 +466,17 @@
   var lessonCheck = document.getElementById('lesson-check');
   var lessonFeedback = document.getElementById('lesson-feedback');
   var lessonQ = document.getElementById('lesson-q');
-  var lesson = null; // { lang, unitIdx, tasks, index, checked, mistakes, getAnswer }
+  var lesson = null;
   var lastFocus = null;
 
-  function openLesson(lang, unitIdx) {
-    var unit = DATA.languages[lang].units[unitIdx];
-    lesson = { lang: lang, unitIdx: unitIdx, tasks: unit.tasks, index: 0, checked: false, mistakes: 0, earned: 0 };
+  // spec: { lang, title, tasks, onFinish?, countsForGoal? }
+  function openLesson(spec) {
+    lesson = {
+      lang: spec.lang, tasks: spec.tasks.slice(), index: 0, checked: false, mistakes: 0, earned: 0,
+      onFinish: spec.onFinish, countsForGoal: spec.countsForGoal !== false
+    };
     lastFocus = document.activeElement;
-    document.getElementById('lesson-title').textContent = DATA.languages[lang].name + ' · ' + unit.title;
+    document.getElementById('lesson-title').textContent = spec.title;
     lessonEl.hidden = false;
     document.body.classList.add('menu-open');
     renderTask();
@@ -421,7 +592,7 @@
       } else {
         lesson.mistakes++;
         // Ошибочное задание повторится в конце урока
-        lesson.tasks = lesson.tasks.concat([lesson.tasks[lesson.index]]);
+        lesson.tasks.push(lesson.tasks[lesson.index]);
         setFoot('is-bad', 'Правильно: ' + res.right);
       }
       lessonCheck.textContent = 'Дальше';
@@ -433,8 +604,11 @@
   });
 
   function finishLesson() {
-    var lang = lesson.lang;
-    if (state.done[lang].indexOf(lesson.unitIdx) === -1) state.done[lang].push(lesson.unitIdx);
+    var extra = lesson.onFinish ? lesson.onFinish() : '';
+    if (lesson.countsForGoal) {
+      if (state.today.day !== dayKey()) state.today = { day: dayKey(), n: 0 };
+      state.today.n++;
+    }
     save();
     lesson.done = true;
     document.getElementById('lesson-bar').style.width = '100%';
@@ -448,23 +622,197 @@
     fox.className = 'quiz__fox';
     box.appendChild(fox);
     box.appendChild(el('strong', null, 'Урок пройден!'));
+    if (extra) box.appendChild(el('p', 'lesson__levelup', extra));
     box.appendChild(el('p', null, '+' + lesson.earned + ' опыта · ошибок: ' + lesson.mistakes + ' · серия: ' + state.streak + ' дн.'));
+    if (lesson.countsForGoal) {
+      var n = todayCount();
+      box.appendChild(el('p', null, n >= DAILY_GOAL
+        ? 'Цель дня выполнена! Уроков сегодня: ' + n
+        : 'Цель дня: ' + n + ' из ' + DAILY_GOAL + ' уроков'));
+    }
     var t = el('div', 'tails');
     t.setAttribute('aria-label', 'Хвостов у лисы: ' + tails() + ' из ' + MAX_TAILS);
     for (var i = 0; i < MAX_TAILS; i++) t.appendChild(el('span', i < tails() ? 'on' : '', '🦊'));
     box.appendChild(t);
     var left = XP_PER_TAIL - (state.xp % XP_PER_TAIL);
     box.appendChild(el('p', null, tails() >= MAX_TAILS
-      ? 'Ваша лиса достигла девяти хвостов. Вы настоящая кицунэ!'
+      ? 'Ваша лиса достигла девяти хвостов!'
       : 'До следующего хвоста: ' + left + ' опыта'));
     lessonBody.appendChild(box);
     lessonCheck.textContent = 'Продолжить';
     lessonCheck.disabled = false;
     renderPath();
+    renderWords();
+    renderKana();
+  }
+
+  /* ===================== Карточки слов ===================== */
+  var REVIEW_URL = ''; // ссылка на форму отзывов; пока пусто, кнопка скрыта
+  var wordsLang = 'en';
+  var wordsLevel = 0;
+  var wordsGrid = document.getElementById('words-grid');
+  var wordsLevels = document.getElementById('words-levels');
+
+  document.querySelectorAll('[data-words-lang]').forEach(function (tab) {
+    tab.addEventListener('click', function () { setWordsLang(tab.dataset.wordsLang); });
+  });
+
+  function setWordsLang(lang) {
+    wordsLang = lang;
+    wordsLevel = currentLevel(lang);
+    document.querySelectorAll('[data-words-lang]').forEach(function (tab) {
+      var active = tab.dataset.wordsLang === lang;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    renderWords();
+  }
+
+  // Карточка с переворотом и отметкой «знаю»
+  function flipCard(opts) {
+    var isKnown = state.known[opts.key] === 1;
+    var card = el('div', 'word ' + opts.cls + (isKnown ? ' is-known' : ''));
+    var inner = el('button', 'word__inner');
+    inner.setAttribute('aria-label', opts.front + ', перевернуть');
+    var front = el('span', 'word__face word__face--front');
+    var t = el('span', 'word__term', opts.front);
+    if (opts.ja) t.lang = 'ja';
+    front.appendChild(t);
+    if (opts.sub) {
+      var r = el('span', 'word__reading', opts.sub);
+      if (opts.ja) r.lang = 'ja';
+      front.appendChild(r);
+    }
+    if (opts.hint) front.appendChild(el('span', 'word__hint', opts.hint));
+    var back = el('span', 'word__face word__face--back');
+    back.appendChild(el('span', 'word__tr', opts.back));
+    if (opts.backSub) back.appendChild(el('span', 'word__reading', opts.backSub));
+    inner.appendChild(front);
+    inner.appendChild(back);
+    inner.addEventListener('click', function () { card.classList.toggle('is-flipped'); });
+
+    var mark = el('button', 'word__known', '✓');
+    mark.title = 'Я это знаю';
+    mark.setAttribute('aria-pressed', String(isKnown));
+    mark.addEventListener('click', function () {
+      // 1 — знаю, -1 — отметку сняли (опыт уже начислен)
+      if (state.known[opts.key] === 1) state.known[opts.key] = -1;
+      else {
+        if (state.known[opts.key] == null) addXp(1);
+        state.known[opts.key] = 1;
+      }
+      save();
+      var nowKnown = state.known[opts.key] === 1;
+      card.classList.toggle('is-known', nowKnown);
+      mark.setAttribute('aria-pressed', String(nowKnown));
+      if (opts.onChange) opts.onChange();
+    });
+    card.appendChild(inner);
+    card.appendChild(mark);
+    return card;
+  }
+
+  function renderWords() {
+    var levels = DATA.languages[wordsLang].levels;
+    wordsLevels.innerHTML = '';
+    levels.forEach(function (name, idx) {
+      var chip = el('button', 'level-chip' + (idx === wordsLevel ? ' is-active' : ''), name);
+      chip.setAttribute('aria-pressed', String(idx === wordsLevel));
+      chip.addEventListener('click', function () { wordsLevel = idx; renderWords(); });
+      wordsLevels.appendChild(chip);
+    });
+
+    wordsGrid.innerHTML = '';
+    COURSE[wordsLang][wordsLevel].forEach(function (theme) {
+      wordsGrid.appendChild(el('h3', 'words__theme', theme.icon + ' ' + theme.title));
+      theme.words.forEach(function (w) {
+        wordsGrid.appendChild(flipCard({
+          key: wordsLang + ':' + wTerm(wordsLang, w),
+          cls: 'word--' + wordsLang,
+          front: wTerm(wordsLang, w),
+          sub: wReading(wordsLang, w),
+          back: wTr(wordsLang, w),
+          ja: wordsLang === 'jp',
+          hint: 'нажмите, чтобы перевернуть',
+          onChange: updateWordsCount
+        }));
+      });
+    });
+    updateWordsCount();
+  }
+
+  function updateWordsCount() {
+    var list = levelWords(wordsLang, wordsLevel);
+    var known = list.filter(function (w) { return state.known[wordsLang + ':' + w[0]] === 1; }).length;
+    document.getElementById('words-count').textContent =
+      'Уровень ' + DATA.languages[wordsLang].levels[wordsLevel] + ': знаю ' + known + ' из ' + list.length + ' слов';
+  }
+
+  /* ===================== Азбука: хирагана и катакана ===================== */
+  var kanaScript = 'hiragana';
+  var kanaGrid = document.getElementById('kana-grid');
+  var KANA_NAMES = { hiragana: 'Хирагана', katakana: 'Катакана' };
+
+  document.querySelectorAll('[data-kana]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      kanaScript = tab.dataset.kana;
+      document.querySelectorAll('[data-kana]').forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      renderKana();
+    });
+  });
+
+  function kanaKey(k) { return 'kana:' + k.ch; }
+
+  function renderKana() {
+    kanaGrid.innerHTML = '';
+    KANA[kanaScript].forEach(function (k) {
+      var card = flipCard({
+        key: kanaKey(k),
+        cls: 'word--kana',
+        front: k.ch,
+        back: k.ru,
+        backSub: k.ro,
+        ja: true,
+        onChange: updateKanaCount
+      });
+      card.style.gridColumn = String(k.col);
+      kanaGrid.appendChild(card);
+    });
+    updateKanaCount();
+  }
+
+  function updateKanaCount() {
+    var list = KANA[kanaScript];
+    var known = list.filter(function (k) { return state.known[kanaKey(k)] === 1; }).length;
+    document.getElementById('kana-count').textContent =
+      KANA_NAMES[kanaScript] + ': знаю ' + known + ' из ' + list.length + ' знаков';
+  }
+
+  document.getElementById('kana-train').addEventListener('click', function () {
+    var list = KANA[kanaScript];
+    var unknown = list.filter(function (k) { return state.known[kanaKey(k)] !== 1; });
+    var source = shuffle(unknown.length >= 10 ? unknown : list).slice(0, 10);
+    var labels = list.map(function (k) { return k.ru + ' (' + k.ro + ')'; });
+    var tasks = source.map(function (k) {
+      return makeChoice('Как читается «' + k.ch + '»?', k.ru + ' (' + k.ro + ')', labels);
+    });
+    openLesson({ lang: 'jp', title: KANA_NAMES[kanaScript] + ' · тренировка', tasks: tasks });
+  });
+
+  var reviewLink = document.getElementById('review-link');
+  if (REVIEW_URL) {
+    reviewLink.href = REVIEW_URL;
+    reviewLink.hidden = false;
   }
 
   /* ===================== Старт ===================== */
   renderStats(false);
   renderPath();
+  setWordsLang('en');
+  renderKana();
   document.getElementById('year').textContent = new Date().getFullYear();
 })();

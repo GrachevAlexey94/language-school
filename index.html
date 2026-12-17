@@ -19,9 +19,10 @@
         <span class="logo__text">Кицунэ<small>бесплатная школа</small></span>
       </a>
       <nav class="nav" id="nav" aria-label="Основное меню">
-        <a href="#how">Как это работает</a>
         <a href="#test">Тест уровня</a>
         <a href="#learn">Уроки</a>
+        <a href="#words">Слова</a>
+        <a href="#kana">Азбука</a>
         <a href="#reviews">Отзывы</a>
         <a href="#faq">Вопросы</a>
         <a href="#test" class="btn btn--primary nav__cta">Пройти тест</a>
@@ -157,40 +158,76 @@
         <div class="section__head reveal">
           <p class="eyebrow">Уроки</p>
           <h2>Ваш путь</h2>
-          <p>Проходите темы по порядку. Каждая открывает следующую.</p>
+          <p>На каждом уровне 4 темы по 3 урока и практика. Пройдите все темы, и откроется следующий уровень.</p>
         </div>
         <div class="tabs" role="tablist">
           <button class="tab tab--en is-active" role="tab" aria-selected="true" data-path-lang="en">Английский</button>
           <button class="tab tab--jp" role="tab" aria-selected="false" data-path-lang="jp">Японский</button>
         </div>
         <p class="path__level" id="path-level"></p>
+        <div class="daily" id="daily-goal">
+          <div class="daily__info">
+            <span class="daily__icon" aria-hidden="true">🎯</span>
+            <div>
+              <b data-goal-text></b>
+              <div class="progress"><div class="progress__bar"></div></div>
+            </div>
+          </div>
+          <button class="btn btn--primary" id="daily-btn">Тренировка дня</button>
+        </div>
         <ol class="path" id="path"></ol>
+      </div>
+    </section>
+
+    <!-- Карточки слов -->
+    <section class="section section--tint" id="words">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Карточки</p>
+          <h2>Слова по уровням</h2>
+          <p>Нажмите на карточку, чтобы увидеть перевод. Отмечайте слова, которые уже знаете.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab tab--en is-active" role="tab" aria-selected="true" data-words-lang="en">Английский</button>
+          <button class="tab tab--jp" role="tab" aria-selected="false" data-words-lang="jp">Японский</button>
+        </div>
+        <div class="levels-pick" id="words-levels" role="group" aria-label="Уровень"></div>
+        <p class="words__count" id="words-count" aria-live="polite"></p>
+        <div class="words" id="words-grid"></div>
+      </div>
+    </section>
+
+    <!-- Азбука -->
+    <section class="section" id="kana">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow" lang="ja">あ · ア</p>
+          <h2>Хирагана и катакана</h2>
+          <p>Две японские азбуки по 46 знаков. Переворачивайте карточки, отмечайте выученные знаки и проверяйте себя в тренировке.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab tab--jp is-active" role="tab" aria-selected="true" data-kana="hiragana">Хирагана</button>
+          <button class="tab tab--jp" role="tab" aria-selected="false" data-kana="katakana">Катакана</button>
+        </div>
+        <div class="kana__bar">
+          <p class="words__count" id="kana-count" aria-live="polite"></p>
+          <button class="btn btn--primary" id="kana-train">Тренировка: 10 знаков</button>
+        </div>
+        <div class="kana-grid" id="kana-grid" lang="ja"></div>
       </div>
     </section>
 
     <!-- Отзывы -->
     <section class="section section--tint" id="reviews">
-      <div class="container">
+      <div class="container container--narrow">
         <div class="section__head reveal">
           <p class="eyebrow">Отзывы</p>
-          <h2>Что говорят ученики</h2>
+          <h2>Отзывы учеников</h2>
         </div>
-        <div class="reviews">
-          <figure class="review reveal">
-            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
-            <blockquote>Каждое утро в метро прохожу урок японского. Серия уже 60 дней, а у моей лисы пять хвостов!</blockquote>
-            <figcaption><b>Мария К.</b><span class="tag tag--jp">Японский</span></figcaption>
-          </figure>
-          <figure class="review reveal">
-            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
-            <blockquote>Тест показал B1, и я сразу начал с «Путешествий», а не с алфавита. Удобно, что не надо проходить то, что уже знаешь.</blockquote>
-            <figcaption><b>Игорь П.</b><span class="tag tag--en">Английский</span></figcaption>
-          </figure>
-          <figure class="review reveal">
-            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
-            <blockquote>Не верила, что бесплатно может быть без подвоха. Ни рекламы, ни подписки, просто учишься.</blockquote>
-            <figcaption><b>Елена В.</b><span class="tag tag--en">Английский</span></figcaption>
-          </figure>
+        <div class="reviews-empty reveal">
+          <img src="img/logo.png" alt="" aria-hidden="true">
+          <p><b>Здесь пока нет отзывов.</b><br>Пройдите несколько уроков и расскажите, как вам учится. Ваш отзыв может стать первым!</p>
+          <a href="#" class="btn btn--primary" id="review-link" target="_blank" rel="noopener" hidden>Оставить отзыв</a>
         </div>
       </div>
     </section>
@@ -261,37 +298,36 @@
       <div class="footer__brand">
         <a href="#top" class="logo logo--light">
           <img src="img/logo.png" alt="" width="40" height="40">
-          <span class="logo__text">Кицунэ<small>бесплатная школа</small></span>
+          <span class="logo__text">Кицунэ<small>бесплатная онлайн-школа</small></span>
         </a>
-        <p>Бесплатная школа английского и японского языков.</p>
+        <p>Бесплатная онлайн-школа английского и японского языков. Учитесь где угодно и когда удобно.</p>
       </div>
       <div>
-        <h3>Контакты</h3>
+        <h3>Учиться</h3>
         <ul>
-          <li><a href="mailto:hello@kitsune-school.ru">hello@kitsune-school.ru</a></li>
-          <li>Отвечаем в будни с 10:00 до 19:00</li>
+          <li><a href="#test">Тест уровня</a></li>
+          <li><a href="#learn">Уроки</a></li>
+          <li><a href="#words">Слова</a></li>
+          <li><a href="#kana">Азбука</a></li>
         </ul>
       </div>
       <div>
-        <h3>Адрес</h3>
-        <address>г. Москва, ул. Пушкина, д. 10,<br>офис 305<br>Разговорные встречи по субботам</address>
-      </div>
-      <div>
-        <h3>Мы в соцсетях</h3>
-        <div class="socials">
-          <a href="#" aria-label="ВКонтакте">VK</a>
-          <a href="#" aria-label="Telegram">TG</a>
-          <a href="#" aria-label="YouTube">YT</a>
-        </div>
+        <h3>О школе</h3>
+        <ul>
+          <li><a href="#how">Как это работает</a></li>
+          <li><a href="#reviews">Отзывы</a></li>
+          <li><a href="#faq">Частые вопросы</a></li>
+        </ul>
       </div>
     </div>
     <div class="container footer__bottom">
-      <span>© <span id="year">2026</span> Языковая школа «Кицунэ»</span>
+      <span>© <span id="year">2026</span> Онлайн-школа «Кицунэ»</span>
       <a href="#top">Наверх ↑</a>
     </div>
   </footer>
 
   <script src="js/data.js"></script>
+  <script src="js/course.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
