@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кицунэ — школа английского и японского языков</title>
+  <meta name="description" content="Школа иностранных языков «Кицунэ»: английский и японский с нуля до продвинутого уровня. Группы, индивидуально и онлайн. Бесплатный пробный урок.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="sakura" aria-hidden="true"></div>
+
+  <!-- 1. Шапка -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a href="#top" class="logo" aria-label="Кицунэ — на главную">
+        <img src="img/logo.svg" alt="" width="44" height="44">
+        <span class="logo__text">Кицунэ<small>школа языков</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Основное меню">
+        <a href="#courses">Курсы</a>
+        <a href="#teachers">Преподаватели</a>
+        <a href="#prices">Цены</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#faq">Вопросы</a>
+        <a href="#contacts">Контакты</a>
+        <a href="#signup" class="btn btn--primary nav__cta">Записаться</a>
+      </nav>
+      <a href="#signup" class="btn btn--primary header__cta">Записаться</a>
+      <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Главный экран -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <div class="hero__content reveal">
+          <p class="eyebrow">Английский <span class="dot dot--en"></span> Японский <span class="dot dot--jp"></span></p>
+          <h1>Говорите на языке мира <br>и&nbsp;языке <span class="accent-jp">сакуры</span></h1>
+          <p class="hero__lead">Учим английскому и японскому с нуля до свободного общения. Живые занятия, опытные преподаватели и программа, которая подстраивается под ваши цели.</p>
+          <div class="hero__actions">
+            <a href="#signup" class="btn btn--primary btn--lg">Бесплатный пробный урок</a>
+            <a href="#courses" class="btn btn--ghost btn--lg">Смотреть курсы</a>
+          </div>
+          <ul class="hero__stats">
+            <li><strong>8 лет</strong><span>обучаем языкам</span></li>
+            <li><strong>1 200+</strong><span>выпускников</span></li>
+            <li><strong>4,9 ★</strong><span>средняя оценка</span></li>
+          </ul>
+        </div>
+        <div class="hero__visual reveal" aria-hidden="true">
+          <div class="hero__card hero__card--en">
+            <span class="hero__glyph">Hello!</span>
+            <span class="hero__caption">Английский</span>
+          </div>
+          <div class="hero__fox"><img src="img/logo.svg" alt=""></div>
+          <div class="hero__card hero__card--jp">
+            <span class="hero__glyph" lang="ja">こんにちは</span>
+            <span class="hero__caption">Японский</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Курсы -->
+    <section class="section" id="courses">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Курсы</p>
+          <h2>Выберите свой язык</h2>
+          <p>Программы для любого уровня: от первых слов до подготовки к международным экзаменам.</p>
+        </div>
+
+        <div class="courses">
+          <article class="course course--en reveal">
+            <div class="course__top">
+              <span class="course__flag">EN</span>
+              <h3>Английский язык</h3>
+            </div>
+            <p>Разговорный английский, грамматика без зубрёжки, деловая лексика и подготовка к IELTS и TOEFL.</p>
+            <h4>Уровни</h4>
+            <ul class="levels">
+              <li><b>Начальный</b> A1–A2</li>
+              <li><b>Средний</b> B1–B2</li>
+              <li><b>Продвинутый</b> C1–C2</li>
+            </ul>
+            <a href="#signup" class="btn btn--en" data-lang="en">Записаться на английский</a>
+          </article>
+
+          <article class="course course--jp reveal">
+            <div class="course__top">
+              <span class="course__flag" lang="ja">日本</span>
+              <h3>Японский язык</h3>
+            </div>
+            <p>Хирагана и катакана с первого урока, кандзи, живая речь, культура Японии и подготовка к JLPT.</p>
+            <h4>Уровни</h4>
+            <ul class="levels">
+              <li><b>Начальный</b> N5–N4</li>
+              <li><b>Средний</b> N3</li>
+              <li><b>Продвинутый</b> N2–N1</li>
+            </ul>
+            <a href="#signup" class="btn btn--jp" data-lang="jp">Записаться на японский</a>
+          </article>
+        </div>
+
+        <div class="formats">
+          <div class="format reveal">
+            <div class="format__icon">👥</div>
+            <h3>Групповые</h3>
+            <p>Группы до 6 человек одного уровня. Много практики общения и дружная атмосфера.</p>
+          </div>
+          <div class="format reveal">
+            <div class="format__icon">🎯</div>
+            <h3>Индивидуальные</h3>
+            <p>Программа под ваши цели и темп. Удобное время и полное внимание преподавателя.</p>
+          </div>
+          <div class="format reveal">
+            <div class="format__icon">💻</div>
+            <h3>Онлайн</h3>
+            <p>Занятия из любой точки мира на интерактивной платформе. Записи уроков остаются у вас.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Преподаватели -->
+    <section class="section section--tint" id="teachers">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Команда</p>
+          <h2>Наши преподаватели</h2>
+          <p>Дипломированные специалисты и носители языка, которые умеют объяснять просто.</p>
+        </div>
+        <div class="teachers">
+          <article class="teacher reveal">
+            <img src="img/teacher-1.svg" alt="Фото: Анна Смирнова" class="teacher__photo" loading="lazy">
+            <span class="tag tag--en">Английский</span>
+            <h3>Анна Смирнова</h3>
+            <p>Опыт 12 лет. CELTA, подготовка к IELTS, разговорные клубы.</p>
+          </article>
+          <article class="teacher reveal">
+            <img src="img/teacher-2.svg" alt="Фото: Джеймс Тейлор" class="teacher__photo" loading="lazy">
+            <span class="tag tag--en">Английский</span>
+            <h3>Джеймс Тейлор</h3>
+            <p>Носитель языка из Лондона. Опыт 8 лет, деловой английский.</p>
+          </article>
+          <article class="teacher reveal">
+            <img src="img/teacher-3.svg" alt="Фото: Юки Танака" class="teacher__photo" loading="lazy">
+            <span class="tag tag--jp">Японский</span>
+            <h3>Юки Танака</h3>
+            <p>Носитель языка из Киото. Опыт 10 лет, подготовка к JLPT.</p>
+          </article>
+          <article class="teacher reveal">
+            <img src="img/teacher-4.svg" alt="Фото: Дмитрий Орлов" class="teacher__photo" loading="lazy">
+            <span class="tag tag--jp">Японский</span>
+            <h3>Дмитрий Орлов</h3>
+            <p>Востоковед, стажировка в Токио. Опыт 7 лет, курсы с нуля.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Цены -->
+    <section class="section" id="prices">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Цены</p>
+          <h2>Тарифы</h2>
+          <p>Цена одинаковая для английского и японского. Первый урок бесплатно.</p>
+        </div>
+        <div class="prices">
+          <article class="price reveal">
+            <h3>Старт</h3>
+            <p class="price__sub">Группа, 8 занятий в месяц</p>
+            <p class="price__value">6 900 ₽<span>/мес</span></p>
+            <ul>
+              <li>Группа до 6 человек</li>
+              <li>Занятия по 90 минут</li>
+              <li>Учебные материалы</li>
+              <li>Доступ к разговорному клубу</li>
+            </ul>
+            <a href="#signup" class="btn btn--ghost" data-plan="Старт">Выбрать</a>
+          </article>
+          <article class="price price--featured reveal">
+            <span class="price__badge">Популярный</span>
+            <h3>Онлайн</h3>
+            <p class="price__sub">Мини-группа онлайн, 8 занятий</p>
+            <p class="price__value">5 900 ₽<span>/мес</span></p>
+            <ul>
+              <li>Мини-группа до 4 человек</li>
+              <li>Записи всех уроков</li>
+              <li>Домашние задания с проверкой</li>
+              <li>Чат с преподавателем</li>
+            </ul>
+            <a href="#signup" class="btn btn--primary" data-plan="Онлайн">Выбрать</a>
+          </article>
+          <article class="price reveal">
+            <h3>Персональный</h3>
+            <p class="price__sub">Индивидуально, 8 занятий</p>
+            <p class="price__value">14 900 ₽<span>/мес</span></p>
+            <ul>
+              <li>Программа под ваши цели</li>
+              <li>Гибкое расписание</li>
+              <li>Очно или онлайн</li>
+              <li>Подготовка к экзаменам</li>
+            </ul>
+            <a href="#signup" class="btn btn--ghost" data-plan="Персональный">Выбрать</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Отзывы -->
+    <section class="section section--tint" id="reviews">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Отзывы</p>
+          <h2>Что говорят ученики</h2>
+        </div>
+        <div class="reviews">
+          <figure class="review reveal">
+            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
+            <blockquote>За полгода дошла с нуля до N4 и впервые поехала в Японию без переводчика. Юки-сэнсэй объясняет кандзи так, что они запоминаются сами.</blockquote>
+            <figcaption><b>Мария К.</b><span class="tag tag--jp">Японский</span></figcaption>
+          </figure>
+          <figure class="review reveal">
+            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
+            <blockquote>Готовился к IELTS с Анной и получил 7.5. Занятия чёткие, без воды, и всегда понятно, над чем работать дальше.</blockquote>
+            <figcaption><b>Игорь П.</b><span class="tag tag--en">Английский</span></figcaption>
+          </figure>
+          <figure class="review reveal">
+            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
+            <blockquote>Занимаюсь онлайн по вечерам после работы. Удобно, что все уроки записываются. Наконец-то перестала бояться говорить по-английски.</blockquote>
+            <figcaption><b>Елена В.</b><span class="tag tag--en">Английский</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Частые вопросы -->
+    <section class="section" id="faq">
+      <div class="container container--narrow">
+        <div class="section__head reveal">
+          <p class="eyebrow">FAQ</p>
+          <h2>Частые вопросы</h2>
+        </div>
+        <div class="faq">
+          <details class="faq__item reveal">
+            <summary>Как проходит пробный урок?</summary>
+            <p>Это бесплатное занятие на 40 минут. Преподаватель определит ваш уровень, расскажет о программе и подберёт подходящий формат обучения.</p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Я никогда не учил язык. Мне подойдёт?</summary>
+            <p>Конечно. У нас есть группы с абсолютного нуля и для английского, и для японского. Начинаем с самых основ.</p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Сколько нужно времени, чтобы заговорить?</summary>
+            <p>Первые простые диалоги появляются уже через 1–2 месяца. Уверенный разговорный уровень обычно достигается за 8–12 месяцев регулярных занятий.</p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Можно ли пропустить занятие?</summary>
+            <p>В группе пропущенный урок можно посмотреть в записи или отработать с другой группой. Индивидуальное занятие можно перенести, предупредив за 12 часов.</p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Выдаёте ли вы сертификат?</summary>
+            <p>Да, по окончании каждого уровня вы получаете сертификат школы. Также мы готовим к международным экзаменам IELTS, TOEFL и JLPT.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Форма записи -->
+    <section class="section section--signup" id="signup">
+      <div class="container signup">
+        <div class="signup__text reveal">
+          <p class="eyebrow">Запись</p>
+          <h2>Запишитесь на бесплатный пробный урок</h2>
+          <p>Оставьте заявку, и администратор перезвонит вам в течение рабочего дня, чтобы подобрать время.</p>
+          <img src="img/logo.svg" alt="" class="signup__fox" aria-hidden="true">
+        </div>
+        <form class="form reveal" id="signup-form" novalidate>
+          <div class="form__field">
+            <label for="name">Имя</label>
+            <input type="text" id="name" name="name" placeholder="Как к вам обращаться" autocomplete="name" required>
+            <span class="form__error" aria-live="polite"></span>
+          </div>
+          <div class="form__field">
+            <label for="phone">Телефон</label>
+            <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required>
+            <span class="form__error" aria-live="polite"></span>
+          </div>
+          <fieldset class="form__field">
+            <legend>Язык</legend>
+            <div class="choice">
+              <label class="choice__item choice__item--en"><input type="radio" name="language" value="Английский" required><span>Английский</span></label>
+              <label class="choice__item choice__item--jp"><input type="radio" name="language" value="Японский"><span>Японский</span></label>
+            </div>
+            <span class="form__error" aria-live="polite"></span>
+          </fieldset>
+          <div class="form__field">
+            <label for="time">Удобное время</label>
+            <select id="time" name="time" required>
+              <option value="">Выберите время</option>
+              <option>Утро (9:00–12:00)</option>
+              <option>День (12:00–17:00)</option>
+              <option>Вечер (17:00–21:00)</option>
+              <option>Выходные</option>
+            </select>
+            <span class="form__error" aria-live="polite"></span>
+          </div>
+          <input type="hidden" name="plan" id="plan">
+          <button type="submit" class="btn btn--primary btn--lg btn--block">Отправить заявку</button>
+          <p class="form__note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</p>
+          <div class="form__success" role="status" hidden>
+            <strong>Спасибо! Заявка отправлена.</strong>
+            <span>Мы свяжемся с вами в ближайшее время.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. Подвал -->
+  <footer class="footer" id="contacts">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a href="#top" class="logo logo--light">
+          <img src="img/logo.svg" alt="" width="40" height="40">
+          <span class="logo__text">Кицунэ<small>школа языков</small></span>
+        </a>
+        <p>Английский и японский для детей и взрослых.</p>
+      </div>
+      <div>
+        <h3>Контакты</h3>
+        <ul>
+          <li><a href="tel:+74951234567">+7 (495) 123-45-67</a></li>
+          <li><a href="mailto:hello@kitsune-school.ru">hello@kitsune-school.ru</a></li>
+          <li>Пн–Пт 9:00–21:00, Сб 10:00–18:00</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Адрес</h3>
+        <address>г. Москва, ул. Пушкина, д. 10,<br>офис 305, 3 этаж<br>м. Пушкинская, 5 минут пешком</address>
+      </div>
+      <div>
+        <h3>Мы в соцсетях</h3>
+        <div class="socials">
+          <a href="#" aria-label="ВКонтакте">VK</a>
+          <a href="#" aria-label="Telegram">TG</a>
+          <a href="#" aria-label="YouTube">YT</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year">2026</span> Языковая школа «Кицунэ»</span>
+      <a href="#top">Наверх ↑</a>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

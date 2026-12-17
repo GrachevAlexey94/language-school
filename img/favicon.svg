@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Лиса — логотип школы Кицунэ">
+  <polygon points="8,6 25,21 39,21 56,6 55,33 32,58 9,33" fill="#F07A2B"/>
+  <polygon points="12,13 22,22 14,27" fill="#7A3410"/>
+  <polygon points="52,13 42,22 50,27" fill="#7A3410"/>
+  <polygon points="9,33 22,35 32,44 32,58" fill="#FFF7EF"/>
+  <polygon points="55,33 42,35 32,44 32,58" fill="#FFF7EF"/>
+  <ellipse cx="23" cy="30" rx="2.6" ry="3.2" fill="#2B1B12"/>
+  <ellipse cx="41" cy="30" rx="2.6" ry="3.2" fill="#2B1B12"/>
+  <path d="M28.5 52.5 L35.5 52.5 L32 57 Z" fill="#2B1B12"/>
+</svg>
