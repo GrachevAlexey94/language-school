@@ -239,26 +239,56 @@ header, main, footer { position: relative; z-index: 1; }
 .section__head p:last-child { color: var(--muted); font-size: 1.08rem; }
 
 /* ===== Отзывы ===== */
-.reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.review {
-  margin: 0;
-  background: #fff;
+.reviews-empty {
+  text-align: center;
+  padding: 40px 30px;
+  border: 2px dashed var(--line);
   border-radius: var(--radius);
-  padding: 30px;
-  box-shadow: var(--shadow);
-  display: flex; flex-direction: column;
-  position: relative;
 }
-.review::before {
-  content: "“";
-  position: absolute; top: 4px; right: 22px;
-  font-size: 5rem; line-height: 1;
-  color: var(--sakura);
-  font-family: Georgia, serif;
+.reviews-empty img { width: 72px; margin: 0 auto 14px; opacity: .9; }
+.reviews-empty p { color: var(--muted); font-size: 1.05rem; }
+.reviews-empty b { color: var(--text); }
+
+/* ===== Карточки слов ===== */
+.levels-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 6px; }
+.level-chip {
+  padding: 8px 18px; border-radius: 999px;
+  border: 2px solid var(--line); background: #fff;
+  font: inherit; font-weight: 700; color: var(--muted); cursor: pointer;
 }
-.review__stars { color: #f5a524; letter-spacing: 2px; margin-bottom: 12px; }
-.review blockquote { margin: 0 0 20px; color: var(--muted); flex: 1; }
-.review figcaption { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.level-chip.is-active { border-color: var(--jp); background: var(--jp-soft); color: var(--jp); }
+.words__count { text-align: center; color: var(--muted); margin: 8px 0 24px; }
+.words { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.word { perspective: 800px; position: relative; }
+.word__inner {
+  position: relative; width: 100%; height: 150px;
+  border: 0; padding: 0; background: none; font: inherit; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .5s;
+}
+.word.is-flipped .word__inner { transform: rotateY(180deg); }
+.word__face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 16px; background: #fff;
+  border: 2px solid var(--line); border-bottom-width: 5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 12px; text-align: center;
+}
+.word__face--back { transform: rotateY(180deg); background: var(--jp-soft); border-color: #ffd6b3; }
+.word--en .word__face--front { border-top: 4px solid var(--en); }
+.word--jp .word__face--front { border-top: 4px solid var(--jp); }
+.word__term { font-size: 1.35rem; font-weight: 800; color: var(--text); }
+.word__reading { color: var(--muted); font-size: .95rem; margin-top: 4px; }
+.word__hint { position: absolute; bottom: 10px; font-size: .75rem; color: #a3a9b6; }
+.word__tr { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.word__known {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--line); background: #fff;
+  font-weight: 800; color: #b5bac6; cursor: pointer;
+}
+.word.is-known .word__known { background: #16a34a; border-color: #16a34a; color: #fff; }
+.word.is-known .word__face--front { background: #f1fbf4; }
 
 /* ===== FAQ ===== */
 .faq { display: grid; gap: 14px; }
@@ -555,13 +585,15 @@ header, main, footer { position: relative; z-index: 1; }
   .footer__inner { grid-template-columns: 1fr 1fr; }
   .nav { gap: 18px; }
   .steps { grid-template-columns: 1fr 1fr; }
+  .words { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 900px) {
   :root { --header-h: 64px; }
   .burger { display: block; margin-left: 4px; }
   .stats { margin-left: auto; }
-  .reviews, .steps { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; }
+  .words { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .nav {
     position: fixed;
     top: var(--header-h); left: 0; right: 0;
@@ -607,3 +639,4 @@ header, main, footer { position: relative; z-index: 1; }
   .logo__text { font-size: 1.2rem; }
 }
 .logo--light img { background: #fff; border-radius: 50%; padding: 2px; }
+[hidden] { display: none !important; }

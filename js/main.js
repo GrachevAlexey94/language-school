@@ -11,7 +11,7 @@
   var state = load();
 
   function load() {
-    var base = { xp: 0, streak: 0, lastDay: null, level: {}, done: { en: [], jp: [] } };
+    var base = { xp: 0, streak: 0, lastDay: null, level: {}, done: { en: [], jp: [] }, known: {} };
     try {
       var saved = JSON.parse(localStorage.getItem(STORE_KEY));
       if (saved) {
@@ -19,6 +19,7 @@
         base.streak = saved.streak || 0;
         base.lastDay = saved.lastDay || null;
         base.level = saved.level || {};
+        base.known = saved.known || {};
         base.done = { en: (saved.done && saved.done.en) || [], jp: (saved.done && saved.done.jp) || [] };
       }
     } catch (e) { /* нет доступа к хранилищу */ }
@@ -236,6 +237,7 @@
     document.getElementById('result-desc').textContent = desc;
     showScreen('result');
     setPathLang(quizLang);
+    setWordsLang(quizLang);
   }
 
   document.getElementById('quiz-restart').addEventListener('click', function () { showScreen('start'); });
@@ -463,8 +465,109 @@
     renderPath();
   }
 
+
+  /* ===================== Карточки слов ===================== */
+  var WORDS = window.KITSUNE_WORDS;
+  var REVIEW_URL = ''; // ссылка на форму отзывов; пока пусто, кнопка скрыта
+  var wordsLang = 'en';
+  var wordsLevel = null;
+  var wordsGrid = document.getElementById('words-grid');
+  var wordsLevels = document.getElementById('words-levels');
+
+  document.querySelectorAll('[data-words-lang]').forEach(function (tab) {
+    tab.addEventListener('click', function () { setWordsLang(tab.dataset.wordsLang); });
+  });
+
+  function setWordsLang(lang) {
+    wordsLang = lang;
+    var lvl = state.level[lang];
+    wordsLevel = lvl == null ? 0 : Math.min(Math.max(lvl + 1, 0), DATA.languages[lang].levels.length - 1);
+    document.querySelectorAll('[data-words-lang]').forEach(function (tab) {
+      var active = tab.dataset.wordsLang === lang;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    renderWords();
+  }
+
+  function renderWords() {
+    var levels = DATA.languages[wordsLang].levels;
+    wordsLevels.innerHTML = '';
+    levels.forEach(function (name, idx) {
+      var chip = el('button', 'level-chip' + (idx === wordsLevel ? ' is-active' : ''), name);
+      chip.setAttribute('aria-pressed', String(idx === wordsLevel));
+      chip.addEventListener('click', function () { wordsLevel = idx; renderWords(); });
+      wordsLevels.appendChild(chip);
+    });
+
+    var list = WORDS[wordsLang][wordsLevel];
+    wordsGrid.innerHTML = '';
+    list.forEach(function (w) {
+      var term = w[0];
+      var reading = wordsLang === 'jp' ? w[1] : null;
+      var tr = wordsLang === 'jp' ? w[2] : w[1];
+      var key = wordsLang + ':' + term;
+      var isKnown = state.known[key] === 1;
+
+      var card = el('div', 'word word--' + wordsLang + (isKnown ? ' is-known' : ''));
+      var inner = el('button', 'word__inner');
+      inner.setAttribute('aria-label', term + ', показать перевод');
+      var front = el('span', 'word__face word__face--front');
+      var t = el('span', 'word__term', term);
+      setLangAttr(t, wordsLang);
+      front.appendChild(t);
+      if (reading) {
+        var r = el('span', 'word__reading', reading);
+        setLangAttr(r, wordsLang);
+        front.appendChild(r);
+      }
+      front.appendChild(el('span', 'word__hint', 'нажмите, чтобы перевернуть'));
+      var back = el('span', 'word__face word__face--back');
+      back.appendChild(el('span', 'word__tr', tr));
+      inner.appendChild(front);
+      inner.appendChild(back);
+      inner.addEventListener('click', function () { card.classList.toggle('is-flipped'); });
+
+      var mark = el('button', 'word__known', '✓');
+      mark.title = 'Я знаю это слово';
+      mark.setAttribute('aria-pressed', String(isKnown));
+      mark.addEventListener('click', function () {
+        // 1 — знаю, -1 — отметку сняли (опыт за слово уже начислен)
+        if (state.known[key] === 1) state.known[key] = -1;
+        else {
+          if (state.known[key] == null) addXp(1);
+          state.known[key] = 1;
+        }
+        save();
+        var nowKnown = state.known[key] === 1;
+        card.classList.toggle('is-known', nowKnown);
+        mark.setAttribute('aria-pressed', String(nowKnown));
+        updateWordsCount();
+      });
+
+      card.appendChild(inner);
+      card.appendChild(mark);
+      wordsGrid.appendChild(card);
+    });
+    updateWordsCount();
+  }
+
+  function updateWordsCount() {
+    var list = WORDS[wordsLang][wordsLevel];
+    var known = list.filter(function (w) { return state.known[wordsLang + ':' + w[0]] === 1; }).length;
+    document.getElementById('words-count').textContent =
+      'Уровень ' + DATA.languages[wordsLang].levels[wordsLevel] + ': знаю ' + known + ' из ' + list.length + ' слов';
+  }
+
+  var reviewLink = document.getElementById('review-link');
+  if (REVIEW_URL) {
+    reviewLink.href = REVIEW_URL;
+    reviewLink.hidden = false;
+  }
+
   /* ===================== Старт ===================== */
   renderStats(false);
   renderPath();
+  setWordsLang('en');
   document.getElementById('year').textContent = new Date().getFullYear();
 })();

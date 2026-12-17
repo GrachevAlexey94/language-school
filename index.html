@@ -22,6 +22,7 @@
         <a href="#how">Как это работает</a>
         <a href="#test">Тест уровня</a>
         <a href="#learn">Уроки</a>
+        <a href="#words">Слова</a>
         <a href="#reviews">Отзывы</a>
         <a href="#faq">Вопросы</a>
         <a href="#test" class="btn btn--primary nav__cta">Пройти тест</a>
@@ -168,35 +169,41 @@
       </div>
     </section>
 
-    <!-- Отзывы -->
-    <section class="section section--tint" id="reviews">
+    <!-- Карточки слов -->
+    <section class="section section--tint" id="words">
       <div class="container">
         <div class="section__head reveal">
-          <p class="eyebrow">Отзывы</p>
-          <h2>Что говорят ученики</h2>
+          <p class="eyebrow">Карточки</p>
+          <h2>Слова по уровням</h2>
+          <p>Нажмите на карточку, чтобы увидеть перевод. Отмечайте слова, которые уже знаете.</p>
         </div>
-        <div class="reviews">
-          <figure class="review reveal">
-            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
-            <blockquote>Каждое утро в метро прохожу урок японского. Серия уже 60 дней, а у моей лисы пять хвостов!</blockquote>
-            <figcaption><b>Мария К.</b><span class="tag tag--jp">Японский</span></figcaption>
-          </figure>
-          <figure class="review reveal">
-            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
-            <blockquote>Тест показал B1, и я сразу начал с «Путешествий», а не с алфавита. Удобно, что не надо проходить то, что уже знаешь.</blockquote>
-            <figcaption><b>Игорь П.</b><span class="tag tag--en">Английский</span></figcaption>
-          </figure>
-          <figure class="review reveal">
-            <div class="review__stars" aria-label="5 из 5">★★★★★</div>
-            <blockquote>Не верила, что бесплатно может быть без подвоха. Ни рекламы, ни подписки, просто учишься.</blockquote>
-            <figcaption><b>Елена В.</b><span class="tag tag--en">Английский</span></figcaption>
-          </figure>
+        <div class="tabs" role="tablist">
+          <button class="tab tab--en is-active" role="tab" aria-selected="true" data-words-lang="en">Английский</button>
+          <button class="tab tab--jp" role="tab" aria-selected="false" data-words-lang="jp">Японский</button>
+        </div>
+        <div class="levels-pick" id="words-levels" role="group" aria-label="Уровень"></div>
+        <p class="words__count" id="words-count" aria-live="polite"></p>
+        <div class="words" id="words-grid"></div>
+      </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="section" id="reviews">
+      <div class="container container--narrow">
+        <div class="section__head reveal">
+          <p class="eyebrow">Отзывы</p>
+          <h2>Отзывы учеников</h2>
+        </div>
+        <div class="reviews-empty reveal">
+          <img src="img/logo.png" alt="" aria-hidden="true">
+          <p><b>Здесь пока нет отзывов.</b><br>Пройдите несколько уроков и расскажите, как вам учится. Ваш отзыв может стать первым!</p>
+          <a href="#" class="btn btn--primary" id="review-link" target="_blank" rel="noopener" hidden>Оставить отзыв</a>
         </div>
       </div>
     </section>
 
     <!-- Частые вопросы -->
-    <section class="section" id="faq">
+    <section class="section section--tint" id="faq">
       <div class="container container--narrow">
         <div class="section__head reveal">
           <p class="eyebrow">FAQ</p>
@@ -292,6 +299,7 @@
   </footer>
 
   <script src="js/data.js"></script>
+  <script src="js/words.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
