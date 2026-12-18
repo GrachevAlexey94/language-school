@@ -281,39 +281,93 @@
 
   /* ===================== Курс: темы и уроки ===================== */
   var COURSE = window.KITSUNE_COURSE;
+  var GRAMMAR = window.KITSUNE_GRAMMAR;
   var KANA = window.KITSUNE_KANA;
-  var LESSONS_PER_THEME = 3;
+  var LESSONS_PER_THEME = 5;   // 3 урока новых слов, закрепление, повторение с прошлыми темами
+  var LESSONS_PER_GRAMMAR = 2;
+  var THEMES_PER_BLOCK = 4;    // после каждых 4 тем идёт грамматика
+  var EXAM_SIZE = 20;
+  var EXAM_MAX_MISTAKES = 3;
   var DAILY_GOAL = 3;
 
   function wTerm(lang, w) { return w[0]; }
   function wReading(lang, w) { return lang === 'jp' ? w[1] : ''; }
   function wTr(lang, w) { return lang === 'jp' ? w[2] : w[1]; }
 
-  // Узлы уровня: темы из курса + одна практика (грамматика) из data.js
-  function levelUnits(lang, lvl) {
-    var units = COURSE[lang][lvl].map(function (theme, i) {
-      return { key: lvl + '-' + i, title: theme.title, icon: theme.icon, total: LESSONS_PER_THEME, theme: theme };
-    });
+  // Грамматика уровня: практика из data.js + темы из grammar.js
+  function levelGrammar(lang, lvl) {
     var practice = DATA.languages[lang].units[lvl];
-    units.push({ key: lvl + '-p', title: 'Практика: ' + practice.title, icon: practice.icon, total: 1, practice: practice });
+    var list = [{ key: lvl + '-p', title: 'Практика: ' + practice.title, icon: practice.icon, tasks: practice.tasks }];
+    ((GRAMMAR[lang] || [])[lvl] || []).forEach(function (g, i) {
+      list.push({ key: lvl + '-g' + (i + 1), title: 'Грамматика: ' + g.title, icon: g.icon, tasks: g.tasks });
+    });
+    return list;
+  }
+
+  // Узлы уровня: темы, после каждых 4 тем грамматика, в конце экзамен
+  var unitsCache = {};
+  function levelUnits(lang, lvl) {
+    var cacheKey = lang + lvl;
+    if (unitsCache[cacheKey]) return unitsCache[cacheKey];
+    var grammar = levelGrammar(lang, lvl);
+    var units = [];
+    COURSE[lang][lvl].forEach(function (theme, i) {
+      units.push({ key: lvl + '-' + i, title: theme.title, icon: theme.icon, total: LESSONS_PER_THEME, theme: theme });
+      var g = grammar[Math.floor(i / THEMES_PER_BLOCK)];
+      if ((i + 1) % THEMES_PER_BLOCK === 0 && g) {
+        units.push({ key: g.key, title: g.title, icon: g.icon, total: LESSONS_PER_GRAMMAR, grammar: g });
+      }
+    });
+    units.push({ key: lvl + '-x', title: 'Экзамен уровня', icon: '🏆', total: 1, exam: true });
+    unitsCache[cacheKey] = units;
     return units;
   }
 
   function progressOf(lang, key) { return (state.prog[lang] && state.prog[lang][key]) || 0; }
+  function setProgress(lang, key, value) {
+    if (!state.prog[lang]) state.prog[lang] = {};
+    state.prog[lang][key] = value;
+  }
   function unitDone(lang, unit) { return progressOf(lang, unit.key) >= unit.total; }
   function testLevel(lang) { return state.level[lang] == null ? -1 : state.level[lang]; }
   function levelComplete(lang, lvl) {
     return levelUnits(lang, lvl).every(function (u) { return unitDone(lang, u); });
   }
-  function levelPassed(lang, lvl) { return lvl <= testLevel(lang) || levelComplete(lang, lvl); }
+  // Уровень пройден, если засчитан по тесту или сдан экзамен
+  function levelPassed(lang, lvl) { return lvl <= testLevel(lang) || progressOf(lang, lvl + '-x') >= 1; }
   function levelOpen(lang, lvl) { return lvl === 0 || levelPassed(lang, lvl - 1); }
+
+  // Номер дня для одной попытки экзамена в день
+  function dayNumber() { return Math.floor(new Date(dayKey().replace(/-/g, '/')).getTime() / 86400000); }
+  function examTriedToday(lang, lvl) { return progressOf(lang, lvl + '-xt') === dayNumber(); }
+
+  // Раньше уровень состоял из 4 тем по 3 урока и практики. Тем, кто его так прошёл, засчитываем уровень.
+  // В старом курсе счётчик темы останавливался на 3, в новом до практики доходят только с 5 уроками в каждой теме.
+  (function migrateOldCourse() {
+    var changed = false;
+    ['en', 'jp'].forEach(function (lang) {
+      COURSE[lang].forEach(function (_, lvl) {
+        if (progressOf(lang, lvl + '-x') >= 1 || progressOf(lang, lvl + '-p') < 1) return;
+        for (var i = 0; i < 4; i++) if (progressOf(lang, lvl + '-' + i) !== 3) return;
+        setProgress(lang, lvl + '-x', 1);
+        changed = true;
+      });
+    });
+    if (changed) save();
+  })();
 
   function unitStatus(lang, lvl, idx) {
     var units = levelUnits(lang, lvl);
     var unit = units[idx];
     if (unitDone(lang, unit)) return 'done';
     if (!levelOpen(lang, lvl)) return 'locked';
-    if (lvl <= testLevel(lang) || idx === 0 || unitDone(lang, units[idx - 1])) return 'current';
+    if (unit.exam) {
+      if (levelPassed(lang, lvl)) return 'done';
+      var ready = units.every(function (u) { return u.exam || unitDone(lang, u); });
+      if (!ready) return 'locked';
+      return examTriedToday(lang, lvl) ? 'wait' : 'current';
+    }
+    if (lvl <= testLevel(lang) || idx === 0 || unitDone(lang, units[idx - 1]) || progressOf(lang, unit.key) > 0) return 'current';
     return 'locked';
   }
 
@@ -340,6 +394,18 @@
     return { type: 'choice', q: q, options: options, answer: options.indexOf(correct) };
   }
 
+  // Перемешать варианты готового задания, чтобы правильный ответ не стоял на одном месте
+  function shuffleTask(task) {
+    if (task.type !== 'choice') return task;
+    var right = task.options[task.answer];
+    var options = shuffle(task.options);
+    var copy = {};
+    Object.keys(task).forEach(function (k) { copy[k] = task[k]; });
+    copy.options = options;
+    copy.answer = options.indexOf(right);
+    return copy;
+  }
+
   function termLabel(lang, w, withReading) {
     var r = wReading(lang, w);
     return withReading && r ? wTerm(lang, w) + ' (' + r + ')' : wTerm(lang, w);
@@ -359,6 +425,12 @@
       pool.map(function (p) { return termLabel(lang, p, withReading); }));
   }
 
+  function mixedTask(lang, w, i, pool) {
+    var dir = i % 2 ? 'term' : 'tr';
+    if (lang === 'jp' && wReading(lang, w) && i % 3 === 2) dir = 'reading';
+    return wordTask(lang, w, dir, pool, false);
+  }
+
   function levelWords(lang, lvl) {
     return COURSE[lang][lvl].reduce(function (all, t) { return all.concat(t.words); }, []);
   }
@@ -367,23 +439,39 @@
     var pool = levelWords(lang, lvl);
     var words = theme.words;
     var tasks = [];
-    if (lessonIdx < 2) {
+    if (lessonIdx < 3) {
+      // Уроки 1–3: по 4 новых слова с подсказкой чтения
       var part = words.slice(lessonIdx * 4, lessonIdx * 4 + 4);
       part.forEach(function (w) { tasks.push(wordTask(lang, w, 'tr', pool, true)); });
       shuffle(part).slice(0, 2).forEach(function (w) { tasks.push(wordTask(lang, w, 'term', pool, true)); });
+    } else if (lessonIdx === 3) {
+      // Урок 4: все слова темы без подсказок
+      shuffle(words).forEach(function (w, i) { tasks.push(mixedTask(lang, w, i, pool)); });
     } else {
-      shuffle(words).forEach(function (w, i) {
-        var dir = i % 2 ? 'term' : 'tr';
-        if (lang === 'jp' && wReading(lang, w) && i % 3 === 2) dir = 'reading';
-        tasks.push(wordTask(lang, w, dir, pool, false));
-      });
+      // Урок 5: повторение темы вместе со словами прошлых тем
+      var idx = COURSE[lang][lvl].indexOf(theme);
+      var earlier = [];
+      COURSE[lang][lvl].slice(0, idx).forEach(function (t) { earlier = earlier.concat(t.words); });
+      if (!earlier.length && lvl > 0) earlier = levelWords(lang, lvl - 1);
+      var list = shuffle(words).slice(0, 8).concat(shuffle(earlier).slice(0, 4));
+      shuffle(list).forEach(function (w, i) { tasks.push(mixedTask(lang, w, i, pool.concat(earlier))); });
     }
     return tasks;
+  }
+
+  function examTasks(lang, lvl) {
+    var pool = levelWords(lang, lvl);
+    var grammar = [];
+    levelGrammar(lang, lvl).forEach(function (g) { grammar = grammar.concat(g.tasks); });
+    var tasks = shuffle(pool).slice(0, EXAM_SIZE - 6).map(function (w, i) { return mixedTask(lang, w, i, pool); });
+    tasks = tasks.concat(shuffle(grammar).slice(0, 6).map(shuffleTask));
+    return shuffle(tasks);
   }
 
   /* ---------- Путь ---------- */
   var pathLang = 'en';
   var pathEl = document.getElementById('path');
+  var pathOpenLevel = { en: null, jp: null }; // какой уровень раскрыт (null — текущий)
 
   document.querySelectorAll('[data-path-lang]').forEach(function (tab) {
     tab.addEventListener('click', function () { setPathLang(tab.dataset.pathLang); });
@@ -401,13 +489,21 @@
 
   function todayCount() { return state.today.day === dayKey() ? state.today.n : 0; }
 
+  function lessonsLeft(lang, lvl) {
+    return levelUnits(lang, lvl).reduce(function (sum, u) {
+      return sum + Math.max(0, u.total - progressOf(lang, u.key));
+    }, 0);
+  }
+
   function renderPath() {
     var lang = DATA.languages[pathLang];
     var cur = currentLevel(pathLang);
     var tl = state.level[pathLang];
+    var left = levelPassed(pathLang, cur) ? 0 : lessonsLeft(pathLang, cur);
     document.getElementById('path-level').textContent =
       'Сейчас вы на уровне ' + lang.levels[cur] + ' · ' + lang.levelNames[cur] +
-      (tl == null ? '. Пройдите тест, чтобы пропустить знакомые уровни.' : '');
+      (left ? '. До экзамена уровня ' + left + ' ур., это примерно ' + Math.ceil(left / DAILY_GOAL) + ' дн. по цели дня.' : '.') +
+      (tl == null ? ' Пройдите тест, чтобы пропустить знакомые уровни.' : '');
 
     var n = todayCount();
     var goal = document.getElementById('daily-goal');
@@ -416,31 +512,51 @@
       : 'Цель дня: ' + n + ' из ' + DAILY_GOAL + ' уроков';
     goal.querySelector('.progress__bar').style.width = Math.min(100, n / DAILY_GOAL * 100) + '%';
 
+    var openLvl = pathOpenLevel[pathLang] == null ? cur : pathOpenLevel[pathLang];
     pathEl.className = 'path path--' + pathLang;
     pathEl.innerHTML = '';
     lang.levels.forEach(function (levelName, lvl) {
       var units = levelUnits(pathLang, lvl);
-      var doneCount = units.filter(function (u) { return unitDone(pathLang, u); }).length;
+      var themes = units.filter(function (u) { return !u.exam; });
+      var doneCount = themes.filter(function (u) { return unitDone(pathLang, u); }).length;
       var open = levelOpen(pathLang, lvl);
-      var head = el('li', 'path__head' + (open ? '' : ' is-locked'));
-      head.appendChild(el('b', null, (open ? '' : '🔒 ') + levelName + ' · ' + lang.levelNames[lvl]));
-      head.appendChild(el('small', null, levelPassed(pathLang, lvl) && lvl <= testLevel(pathLang) && doneCount < units.length
-        ? 'засчитан по тесту'
-        : 'тем пройдено: ' + doneCount + ' из ' + units.length));
+      var expanded = lvl === openLvl;
+      var head = el('li', 'path__head' + (open ? '' : ' is-locked') + (expanded ? ' is-open' : ''));
+      var toggle = el('button', 'path__toggle');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.appendChild(el('b', null, (open ? '' : '🔒 ') + levelName + ' · ' + lang.levelNames[lvl]));
+      var note;
+      if (lvl <= testLevel(pathLang) && doneCount < themes.length) note = 'засчитан по тесту';
+      else if (progressOf(pathLang, lvl + '-x') >= 1) note = 'экзамен сдан · тем пройдено: ' + doneCount + ' из ' + themes.length;
+      else note = 'тем пройдено: ' + doneCount + ' из ' + themes.length;
+      toggle.appendChild(el('small', null, note));
+      toggle.addEventListener('click', function () {
+        pathOpenLevel[pathLang] = expanded ? -1 : lvl;
+        renderPath();
+      });
+      head.appendChild(toggle);
       pathEl.appendChild(head);
+      if (!expanded) return;
 
       units.forEach(function (unit, idx) {
         var status = unitStatus(pathLang, lvl, idx);
         var count = progressOf(pathLang, unit.key);
-        var li = el('li', 'node node--' + status);
+        var li = el('li', 'node node--' + (status === 'wait' ? 'locked' : status) + (unit.grammar ? ' node--grammar' : '') + (unit.exam ? ' node--exam' : ''));
         var btn = el('button', 'node__btn', status === 'locked' ? '🔒' : status === 'done' ? '✓' : unit.icon);
-        btn.disabled = status === 'locked';
+        btn.disabled = status === 'locked' || status === 'wait';
         btn.setAttribute('aria-label', unit.title + (status === 'locked' ? ' (закрыто)' : ', уроков пройдено ' + Math.min(count, unit.total) + ' из ' + unit.total));
         btn.addEventListener('click', function () { startUnitLesson(pathLang, lvl, unit); });
         var label = el('span', 'node__label', unit.title);
-        var crowns = '';
-        for (var i = 0; i < unit.total; i++) crowns += i < count ? '●' : '○';
-        label.appendChild(el('small', null, crowns));
+        var dots = '';
+        if (unit.exam) {
+          dots = status === 'wait' ? 'новая попытка завтра'
+            : status === 'locked' ? 'после всех тем уровня'
+            : status === 'done' ? 'сдан' : EXAM_SIZE + ' заданий, ошибок не больше ' + EXAM_MAX_MISTAKES;
+        } else {
+          for (var i = 0; i < unit.total; i++) dots += i < count ? '●' : '○';
+        }
+        label.appendChild(el('small', null, dots));
         li.appendChild(btn);
         li.appendChild(label);
         pathEl.appendChild(li);
@@ -451,26 +567,40 @@
   function startUnitLesson(lang, lvl, unit) {
     var count = progressOf(lang, unit.key);
     var lessonIdx = count >= unit.total ? Math.floor(Math.random() * unit.total) : count;
-    var tasks = unit.practice
-      ? unit.practice.tasks
-      : themeLessonTasks(lang, lvl, unit.theme, lessonIdx);
+    var levels = DATA.languages[lang].levels;
+    var tasks;
+    if (unit.exam) tasks = examTasks(lang, lvl);
+    else if (unit.grammar) tasks = (lessonIdx === 0 ? unit.grammar.tasks : shuffle(unit.grammar.tasks)).map(shuffleTask);
+    else tasks = themeLessonTasks(lang, lvl, unit.theme, lessonIdx);
     var title = DATA.languages[lang].name + ' · ' + unit.title +
       (unit.total > 1 ? ' · урок ' + (lessonIdx + 1) + ' из ' + unit.total : '');
     openLesson({
       lang: lang,
       title: title,
       tasks: tasks,
-      onFinish: function () {
-        var wasPassed = levelPassed(lang, lvl);
-        if (!state.prog[lang]) state.prog[lang] = {};
-        if (count < unit.total) state.prog[lang][unit.key] = count + 1;
-        var levels = DATA.languages[lang].levels;
-        if (!wasPassed && levelComplete(lang, lvl)) {
-          return lvl + 1 < levels.length
-            ? '🎉 Уровень ' + levels[lvl] + ' пройден! Открыт уровень ' + levels[lvl + 1] + '.'
-            : '🎉 Вы прошли весь курс! Вы настоящая кицунэ.';
+      onFinish: function (result) {
+        if (unit.exam) {
+          setProgress(lang, lvl + '-xt', dayNumber());
+          if (result.mistakes > EXAM_MAX_MISTAKES) {
+            return {
+              title: 'Экзамен не сдан',
+              text: 'Ошибок: ' + result.mistakes + ', а можно не больше ' + EXAM_MAX_MISTAKES +
+                '. Повторите темы уровня и попробуйте снова завтра.'
+            };
+          }
+          setProgress(lang, lvl + '-x', 1);
+          pathOpenLevel[lang] = null;
+          return {
+            title: 'Экзамен сдан!',
+            text: lvl + 1 < levels.length
+              ? '🎉 Уровень ' + levels[lvl] + ' пройден! Открыт уровень ' + levels[lvl + 1] + '.'
+              : '🎉 Вы прошли весь курс! Вы настоящая кицунэ.'
+          };
         }
-        return '';
+        if (count < unit.total) setProgress(lang, unit.key, count + 1);
+        var units = levelUnits(lang, lvl);
+        var examReady = !levelPassed(lang, lvl) && units.every(function (u) { return u.exam || unitDone(lang, u); });
+        return examReady ? 'Все темы уровня ' + levels[lvl] + ' пройдены. Можно сдавать экзамен!' : '';
       }
     });
   }
@@ -644,7 +774,9 @@
   });
 
   function finishLesson() {
-    var extra = lesson.onFinish ? lesson.onFinish() : '';
+    var extra = lesson.onFinish ? lesson.onFinish({ mistakes: lesson.mistakes }) : '';
+    var doneTitle = 'Урок пройден!';
+    if (extra && typeof extra === 'object') { doneTitle = extra.title; extra = extra.text; }
     if (lesson.countsForGoal) {
       if (state.today.day !== dayKey()) state.today = { day: dayKey(), n: 0 };
       state.today.n++;
@@ -661,7 +793,7 @@
     fox.alt = '';
     fox.className = 'quiz__fox';
     box.appendChild(fox);
-    box.appendChild(el('strong', null, 'Урок пройден!'));
+    box.appendChild(el('strong', null, doneTitle));
     if (extra) box.appendChild(el('p', 'lesson__levelup', extra));
     box.appendChild(el('p', null, '+' + lesson.earned + ' опыта · ошибок: ' + lesson.mistakes + ' · серия: ' + state.streak + ' дн.'));
     if (lesson.countsForGoal) {
@@ -700,6 +832,7 @@
   function setWordsLang(lang) {
     wordsLang = lang;
     wordsLevel = currentLevel(lang);
+    wordsTopic = -1;
     document.querySelectorAll('[data-words-lang]').forEach(function (tab) {
       var active = tab.dataset.wordsLang === lang;
       tab.classList.toggle('is-active', active);
@@ -753,18 +886,48 @@
     return card;
   }
 
+  var wordsTopic = -1; // -1 — первая тема, где остались невыученные слова
+  var wordsTopicSel = document.getElementById('words-topic');
+  wordsTopicSel.addEventListener('change', function () {
+    wordsTopic = +wordsTopicSel.value;
+    renderWords();
+  });
+
+  function topicKnown(theme) {
+    return theme.words.filter(function (w) { return state.known[wordsLang + ':' + w[0]] === 1; }).length;
+  }
+
   function renderWords() {
     var levels = DATA.languages[wordsLang].levels;
     wordsLevels.innerHTML = '';
     levels.forEach(function (name, idx) {
       var chip = el('button', 'level-chip' + (idx === wordsLevel ? ' is-active' : ''), name);
       chip.setAttribute('aria-pressed', String(idx === wordsLevel));
-      chip.addEventListener('click', function () { wordsLevel = idx; renderWords(); });
+      chip.addEventListener('click', function () { wordsLevel = idx; wordsTopic = -1; renderWords(); });
       wordsLevels.appendChild(chip);
     });
 
+    var themes = COURSE[wordsLang][wordsLevel];
+    if (wordsTopic === -1) {
+      wordsTopic = 0;
+      for (var t = 0; t < themes.length; t++) {
+        if (topicKnown(themes[t]) < themes[t].words.length) { wordsTopic = t; break; }
+      }
+    }
+    wordsTopicSel.innerHTML = '';
+    themes.forEach(function (theme, idx) {
+      var opt = el('option', null, theme.icon + ' ' + theme.title + ' · ' + topicKnown(theme) + '/' + theme.words.length);
+      opt.value = String(idx);
+      wordsTopicSel.appendChild(opt);
+    });
+    var all = el('option', null, 'Все темы уровня (' + levelWords(wordsLang, wordsLevel).length + ' слов)');
+    all.value = '-2';
+    wordsTopicSel.appendChild(all);
+    wordsTopicSel.value = String(wordsTopic);
+
     wordsGrid.innerHTML = '';
-    COURSE[wordsLang][wordsLevel].forEach(function (theme) {
+    themes.forEach(function (theme, idx) {
+      if (wordsTopic !== -2 && idx !== wordsTopic) return;
       wordsGrid.appendChild(el('h3', 'words__theme', theme.icon + ' ' + theme.title));
       theme.words.forEach(function (w) {
         wordsGrid.appendChild(flipCard({
