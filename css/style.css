@@ -481,8 +481,44 @@ header, main, footer { position: relative; z-index: 1; }
   list-style: none; padding: 20px 0 0; margin: 0;
   display: flex; flex-direction: column; align-items: center; gap: 26px;
 }
-.path li:nth-child(4n+2) { transform: translateX(70px); }
-.path li:nth-child(4n+4) { transform: translateX(-70px); }
+.path { --zig: 70px; }
+.path .node { transform: translateX(calc(var(--x, 0) * var(--zig))); }
+
+/* Следы лисы между темами */
+.path__trail {
+  /* След лисы: узкий, четыре пальца с коготками и треугольная подушечка */
+  --paw-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 38'%3E %3Cpath d='M15 21.5c3.6 0 6.8 3.4 7.6 7.4.6 3.1-1.3 5.6-3.9 5.6-1.5 0-2.4-.9-3.7-.9s-2.2.9-3.7.9c-2.6 0-4.5-2.5-3.9-5.6.8-4 4-7.4 7.6-7.4z'/%3E %3Cellipse cx='11.2' cy='9.6' rx='3' ry='4.4' transform='rotate%28-6 11.2 9.6%29'/%3E %3Cellipse cx='18.8' cy='9.6' rx='3' ry='4.4' transform='rotate%286 18.8 9.6%29'/%3E %3Cellipse cx='4.6' cy='18' rx='2.6' ry='3.8' transform='rotate%28-24 4.6 18%29'/%3E %3Cellipse cx='25.4' cy='18' rx='2.6' ry='3.8' transform='rotate%2824 25.4 18%29'/%3E %3Cpath d='M10.4 4.9 11 1.2l1.2 3.9zM17.8 5.1 19 1.2l.6 3.7zM3.4 14.6l-.9-3.3 2.6 2.6zM24.9 13.9l2.6-2.6-.9 3.3z'/%3E %3C/svg%3E");
+  --h: 64px;
+  position: relative; width: 100%; height: var(--h);
+  margin: -10px 0; pointer-events: none;
+  color: var(--jp);
+}
+.path--en .path__trail { color: var(--en); }
+.path__trail--locked { color: #c9cdd8 !important; }
+.paw {
+  --dx: calc((var(--to) - var(--from)) * var(--zig));
+  --side: -8px;
+  position: absolute; width: 17px; height: 21px;
+  left: calc(50% - 8.5px + var(--from) * var(--zig) + var(--dx) * var(--t));
+  top: calc(var(--h) * var(--t) - 10.5px);
+  background: currentColor;
+  -webkit-mask: var(--paw-shape) center / contain no-repeat;
+  mask: var(--paw-shape) center / contain no-repeat;
+  transform: rotate(calc(-1 * atan2(var(--dx), var(--h)))) translateX(var(--side)) rotate(172deg);
+  opacity: .55;
+}
+.paw--right { --side: 8px; transform: rotate(calc(-1 * atan2(var(--dx), var(--h)))) translateX(var(--side)) rotate(188deg); }
+.path__trail--done { color: #f7b500 !important; }
+.path__trail--done .paw { opacity: .9; }
+.path__trail--locked .paw { opacity: 1; }
+.path__trail--current .paw { animation: paw-step 2.4s calc(var(--i) * .3s) ease-in-out infinite; }
+@keyframes paw-step {
+  0%, 100% { opacity: .2; }
+  30%, 60% { opacity: .9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .path__trail--current .paw { animation: none; opacity: .7; }
+}
 .node { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .node__btn {
   width: 84px; height: 84px; border-radius: 50%;
@@ -669,8 +705,7 @@ header, main, footer { position: relative; z-index: 1; }
 @media (max-width: 560px) {
   .options { grid-template-columns: 1fr; }
   .task__q { font-size: 1.15rem; }
-  .path li:nth-child(4n+2) { transform: translateX(45px); }
-  .path li:nth-child(4n+4) { transform: translateX(-45px); }
+  .path { --zig: 45px; }
   .lesson { padding: 0; }
   .lesson__box { border-radius: 0; height: 100%; padding: 20px 16px; }
   .lesson__foot { flex-direction: column; align-items: stretch; text-align: center; }
