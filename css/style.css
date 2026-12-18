@@ -165,7 +165,7 @@ header, main, footer { position: relative; z-index: 1; }
 
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .logo__text { font-size: 1.35rem; font-weight: 800; line-height: 1; display: flex; flex-direction: column; }
-.logo__text small { white-space: nowrap; font-size: .7rem; font-weight: 500; color: var(--muted); letter-spacing: .05em; margin-top: 3px; }
+.logo__text small { white-space: nowrap; font-size: .66rem; line-height: 1.05; font-weight: 500; color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
 .logo--light .logo__text small { color: #a9afc2; }
 
 .nav { display: flex; gap: 26px; margin-left: auto; align-items: center; }
