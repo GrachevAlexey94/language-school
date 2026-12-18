@@ -176,8 +176,8 @@
 
   /* Русская транскрипция под японским текстом */
   var RU = window.KitsuneRu;
-  RU.addWords([].concat.apply([], window.KITSUNE_COURSE.jp.map(function (lvl) {
-    return [].concat.apply([], lvl.map(function (t) { return t.words; }));
+  RU.addWords([].concat.apply([], window.KITSUNE_COURSE.jp.concat((window.KITSUNE_CARDS || {}).jp || []).map(function (lvl) {
+    return [].concat.apply([], (lvl || []).map(function (t) { return t.words; }));
   })));
   function addRu(node, text, tag) {
     var ru = RU.ruFor(text);
@@ -930,6 +930,12 @@
   }
 
   var wordsOpen = {}; // открытые темы: 'lang:level:index' → true
+  var CARDS = window.KITSUNE_CARDS || {};
+
+  // Карточки уровня: темы по 100 слов из cards.js, а если их ещё нет, темы курса
+  function cardThemes(lang, lvl) {
+    return (CARDS[lang] && CARDS[lang][lvl]) || COURSE[lang][lvl];
+  }
 
   function topicKnown(theme) {
     return theme.words.filter(function (w) { return state.known[wordsLang + ':' + w[0]] === 1; }).length;
@@ -946,7 +952,7 @@
     });
 
     // Темы свёрнуты: карточки появляются только после нажатия на тему
-    var themes = COURSE[wordsLang][wordsLevel];
+    var themes = cardThemes(wordsLang, wordsLevel);
     wordsGrid.innerHTML = '';
     themes.forEach(function (theme, idx) {
       var key = wordsLang + ':' + wordsLevel + ':' + idx;
@@ -1000,7 +1006,7 @@
   }
 
   function updateWordsCount() {
-    var list = levelWords(wordsLang, wordsLevel);
+    var list = cardThemes(wordsLang, wordsLevel).reduce(function (all, t) { return all.concat(t.words); }, []);
     var known = list.filter(function (w) { return state.known[wordsLang + ':' + w[0]] === 1; }).length;
     document.getElementById('words-count').textContent =
       'Уровень ' + DATA.languages[wordsLang].levels[wordsLevel] + ': знаю ' + known + ' из ' + list.length + ' слов';
