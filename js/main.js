@@ -1318,8 +1318,12 @@
     return svg;
   }
 
-  // Анимация: черты рисуются по очереди, длительность зависит от длины черты
+  // Анимация: черты рисуются по очереди, длительность зависит от длины черты.
+  // Зациклена: готовый знак держится 1,5 с, и всё начинается заново, пока карточка открыта
+  var strokeLoop = 0;
+  function stopStrokeLoop() { clearTimeout(strokeLoop); strokeLoop = 0; }
   function animateStrokes(box, strokes) {
+    stopStrokeLoop();
     box.innerHTML = '';
     var svg = strokeSvg('kvg-anim');
     strokes.forEach(function (s) { svg.appendChild(svgEl('path', { d: s[0], 'class': 'kvg-ghost' })); });
@@ -1336,6 +1340,9 @@
       p.style.animation = 'kvg-draw ' + dur.toFixed(2) + 's linear ' + delay.toFixed(2) + 's forwards';
       delay += dur + 0.12;
     });
+    strokeLoop = setTimeout(function () {
+      if (document.contains(box) && !kanjiCardEl.hidden) animateStrokes(box, strokes);
+    }, (delay + 1.5) * 1000);
   }
 
   // Прописи: по кадру на черту, новая черта выделена цветом, точка — где начинать
@@ -1361,6 +1368,7 @@
     var known = state.known[kanjiKey(k)] === 1;
     document.getElementById('kanji-card-pos').textContent =
       'Кандзи ' + DATA.languages.jp.levels[kanjiLevel] + ' · ' + (c.index + 1) + ' из ' + c.list.length;
+    stopStrokeLoop();
     kanjiCardBody.innerHTML = '';
     var top = el('div', 'kanji-card__top');
     var big = el('div', 'kanji-card__ch' + (known ? ' is-known' : ''), k[0]);
@@ -1374,7 +1382,7 @@
     anim.title = 'Показать ещё раз';
     anim.setAttribute('aria-label', 'Порядок черт кандзи ' + k[0] + ', показать ещё раз');
     write.appendChild(anim);
-    var again = el('span', 'kanji-write__label', 'Как писать ↻');
+    var again = el('span', 'kanji-write__label', 'Как писать');
     write.appendChild(again);
     top.appendChild(write);
     var info = el('div', 'kanji-card__info');
@@ -1445,6 +1453,7 @@
   }
   function closeKanjiCard() {
     if (kanjiCardEl.hidden) return;
+    stopStrokeLoop();
     kanjiCardEl.hidden = true;
     document.body.classList.remove('menu-open');
     if (SPEECH && window.speechSynthesis) window.speechSynthesis.cancel();
