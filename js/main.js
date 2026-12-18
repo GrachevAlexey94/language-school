@@ -1269,6 +1269,92 @@
     return row;
   }
 
+  /* Порядок черт (KanjiVG): файлы js/strokes/nX-N.js подгружаются по набору, когда открывают карточку */
+  var STROKE_FILE = {}; // кандзи → имя файла набора
+  var STROKE_NAMES = ['n5', 'n4', 'n3', 'n2', 'n1'];
+  KANJI.forEach(function (lvl, li) {
+    lvl.forEach(function (group, gi) {
+      group.forEach(function (k) { STROKE_FILE[k[0]] = STROKE_NAMES[li] + '-' + (gi + 1); });
+    });
+  });
+  var strokeData = {};
+  var strokeWaiters = {};
+  window.KitsuneStrokes = {
+    add: function (name, data) {
+      strokeData[name] = data;
+      (strokeWaiters[name] || []).forEach(function (cb) { cb(); });
+      delete strokeWaiters[name];
+    }
+  };
+  function withStrokes(ch, cb) {
+    var name = STROKE_FILE[ch];
+    if (!name) { cb(null); return; }
+    if (strokeData[name]) { cb(strokeData[name][ch] || null); return; }
+    var first = !strokeWaiters[name];
+    (strokeWaiters[name] = strokeWaiters[name] || []).push(function () { cb(strokeData[name] ? strokeData[name][ch] || null : null); });
+    if (!first) return;
+    var sc = document.createElement('script');
+    sc.src = 'js/strokes/' + name + '.js?v=20261221a';
+    sc.onerror = function () {
+      var list = strokeWaiters[name] || [];
+      delete strokeWaiters[name];
+      sc.remove();
+      list.forEach(function (fn) { fn(); });
+    };
+    document.head.appendChild(sc);
+  }
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function svgEl(tag, attrs) {
+    var n = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (a) { n.setAttribute(a, attrs[a]); });
+    return n;
+  }
+  function strokeSvg(cls) {
+    var svg = svgEl('svg', { viewBox: '0 0 109 109', 'class': cls, 'aria-hidden': 'true', focusable: 'false' });
+    // Направляющие крестом, как в прописях
+    svg.appendChild(svgEl('path', { d: 'M54.5 0V109M0 54.5H109', 'class': 'kvg-grid' }));
+    return svg;
+  }
+
+  // Анимация: черты рисуются по очереди, длительность зависит от длины черты
+  function animateStrokes(box, strokes) {
+    box.innerHTML = '';
+    var svg = strokeSvg('kvg-anim');
+    strokes.forEach(function (s) { svg.appendChild(svgEl('path', { d: s[0], 'class': 'kvg-ghost' })); });
+    var paths = strokes.map(function (s) { return svgEl('path', { d: s[0], 'class': 'kvg-stroke' }); });
+    paths.forEach(function (p) { svg.appendChild(p); });
+    box.appendChild(svg);
+    if (reduceMotion) return;
+    var delay = 0.2;
+    paths.forEach(function (p) {
+      var len = p.getTotalLength ? p.getTotalLength() : 100;
+      var dur = Math.max(0.25, len / 110);
+      p.style.strokeDasharray = len + ' ' + len;
+      p.style.strokeDashoffset = len;
+      p.style.animation = 'kvg-draw ' + dur.toFixed(2) + 's linear ' + delay.toFixed(2) + 's forwards';
+      delay += dur + 0.12;
+    });
+  }
+
+  // Прописи: по кадру на черту, новая черта выделена цветом, точка — где начинать
+  function strokeSteps(strokes) {
+    var wrap = el('ol', 'kvg-steps');
+    strokes.forEach(function (s, i) {
+      var li = el('li', 'kvg-step');
+      var svg = strokeSvg('kvg-step__svg');
+      strokes.slice(0, i).forEach(function (p) { svg.appendChild(svgEl('path', { d: p[0], 'class': 'kvg-done' })); });
+      svg.appendChild(svgEl('path', { d: s[0], 'class': 'kvg-now' }));
+      var start = s[0].match(/^M\s*([\d.-]+)[ ,]*([\d.-]+)/);
+      if (start) svg.appendChild(svgEl('circle', { cx: start[1], cy: start[2], r: 5, 'class': 'kvg-start' }));
+      li.appendChild(svg);
+      li.appendChild(el('span', 'kvg-step__n', String(i + 1)));
+      wrap.appendChild(li);
+    });
+    return wrap;
+  }
+
   function renderKanjiCard() {
     var c = kanjiCard;
     var k = c.list[c.index];
@@ -1281,6 +1367,16 @@
     big.lang = 'ja';
     big.id = 'kanji-card-title';
     top.appendChild(big);
+    // Рядом с готовым знаком — как его писать: анимация по чертам
+    var write = el('div', 'kanji-write');
+    var anim = el('button', 'kanji-write__box');
+    anim.type = 'button';
+    anim.title = 'Показать ещё раз';
+    anim.setAttribute('aria-label', 'Порядок черт кандзи ' + k[0] + ', показать ещё раз');
+    write.appendChild(anim);
+    var again = el('span', 'kanji-write__label', 'Как писать ↻');
+    write.appendChild(again);
+    top.appendChild(write);
     var info = el('div', 'kanji-card__info');
     info.appendChild(el('p', 'kanji-card__ru', k[1]));
     info.appendChild(el('p', 'kanji-card__meta', 'Черт: ' + k[4] + (known ? ' · ✓ выучен' : '')));
@@ -1289,6 +1385,22 @@
 
     kanjiCardBody.appendChild(kanjiReadings('Онъёми', 'китайское чтение, в словах из нескольких кандзи', k[2], false));
     kanjiCardBody.appendChild(kanjiReadings('Кунъёми', 'японское чтение, обычно когда кандзи стоит один', k[3], true));
+
+    var stepsHead = el('h4', 'chapter__h', 'Порядок черт');
+    var steps = el('div', 'kvg-steps-box');
+    kanjiCardBody.appendChild(stepsHead);
+    kanjiCardBody.appendChild(steps);
+    stepsHead.hidden = steps.hidden = true;
+    write.hidden = true;
+    withStrokes(k[0], function (strokes) {
+      // Пока файл грузился, могли перелистнуть на другой кандзи
+      if (!kanjiCard || kanjiCard.list[kanjiCard.index] !== k || !strokes) return;
+      write.hidden = false;
+      animateStrokes(anim, strokes);
+      anim.onclick = function () { animateStrokes(anim, strokes); };
+      steps.appendChild(strokeSteps(strokes));
+      stepsHead.hidden = steps.hidden = false;
+    });
 
     kanjiCardBody.appendChild(el('h4', 'chapter__h', 'Примеры слов'));
     if (k[5].length) {

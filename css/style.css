@@ -1125,3 +1125,35 @@ body.lang-en #words { background: var(--tint); }
   .kanji-card__row { grid-template-columns: 1fr auto; }
   .kanji-card__label { grid-column: 1 / -1; }
 }
+
+/* ===== Порядок черт (KanjiVG) ===== */
+.kanji-write { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.kanji-write[hidden] { display: none; }
+.kanji-write__box {
+  width: 116px; height: 116px; padding: 6px; border-radius: 20px;
+  border: 2px solid var(--line); background: #fff; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.kanji-write__box:hover { border-color: var(--jp); }
+.kanji-write__box:focus-visible { outline: 3px solid var(--jp); outline-offset: 2px; }
+.kanji-write__label { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.kvg-anim, .kvg-step__svg { width: 100%; height: 100%; display: block; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.kvg-grid { stroke: #eef0f3; stroke-width: .8; stroke-dasharray: 3 3; }
+.kvg-ghost { stroke: #eceef1; stroke-width: 4; }
+.kvg-stroke { stroke: var(--text); stroke-width: 4; }
+@keyframes kvg-draw { to { stroke-dashoffset: 0; } }
+.kvg-steps-box[hidden] { display: none; }
+.kvg-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+.kvg-step { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.kvg-step__svg { width: 58px; height: 58px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+.kvg-done { stroke: #9aa1ad; stroke-width: 4.5; }
+.kvg-now { stroke: var(--jp); stroke-width: 5.5; }
+.kvg-start { fill: var(--jp); stroke: #fff; stroke-width: 1.5; }
+.kvg-step__n { font-size: .75rem; color: var(--muted); font-weight: 700; }
+@media (max-width: 640px) {
+  .kanji-card__top { flex-wrap: wrap; }
+  .kanji-card__info { flex: 1 1 100%; }
+  .kanji-write__box { width: 92px; height: 92px; }
+  .kvg-steps { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; }
+  .kvg-step__svg { width: 50px; height: 50px; }
+}
