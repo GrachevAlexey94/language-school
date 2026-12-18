@@ -64,10 +64,10 @@
       setTimeout(function () {
         if (!document.hidden) {
           blink();
-          if (Math.random() < 0.25) setTimeout(blink, 380); // иногда моргает дважды
+          if (Math.random() < 0.1) setTimeout(blink, 380); // иногда моргает дважды
         }
         loopBlink();
-      }, rand(2500, 5500));
+      }, rand(7000, 13000));
     })();
 
     (function loopYawn() {
