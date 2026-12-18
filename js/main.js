@@ -174,6 +174,24 @@
   }
   function setLangAttr(node, lang) { if (lang === 'jp') node.lang = 'ja'; }
 
+  /* Озвучка: кнопка с динамиком (js/speech.js). Без поддержки в браузере кнопки нет */
+  var SPEECH = window.KitsuneSpeech;
+  function addSpeak(node, text, lang, cls) {
+    var b = SPEECH && SPEECH.button(text, lang, cls);
+    if (b) node.appendChild(b);
+    return b;
+  }
+  var JP_CHARS = /[\u3040-\u30ff\u4e00-\u9faf]/;
+  // Текст на изучаемом языке внутри вопроса урока: «…» или весь вопрос
+  function lessonSpeechText(q, lang) {
+    if (/^Как читается/.test(q) || /_{2,}/.test(q)) return '';
+    var m = q.match(/«([^»]+)»/);
+    var text = m ? m[1] : q;
+    if (lang === 'jp') return JP_CHARS.test(text) ? text : '';
+    if (lang === 'en') return /[A-Za-z]/.test(text) && !/[А-Яа-яЁё]/.test(text) ? text : '';
+    return '';
+  }
+
   /* Русская транскрипция под японским текстом */
   var RU = window.KitsuneRu;
   RU.addWords([].concat.apply([], window.KITSUNE_COURSE.jp.concat((window.KITSUNE_CARDS || {}).jp || []).map(function (lvl) {
@@ -716,6 +734,8 @@
     lessonQ.hidden = false;
     lessonQ.textContent = task.q;
     setLangAttr(lessonQ, lesson.lang);
+    var say = lessonSpeechText(task.q, lesson.lang);
+    if (say) addSpeak(lessonQ, say, lesson.lang, 'lesson__speak');
     if (!task.noRu && !/^Как читается/.test(task.q)) addTr(lessonQ, task.q, lesson.lang);
     lessonBody.innerHTML = '';
     lessonCheck.textContent = 'Проверить';
@@ -926,6 +946,7 @@
     });
     card.appendChild(inner);
     card.appendChild(mark);
+    if (opts.speak) addSpeak(card, opts.speak, opts.ja ? 'jp' : 'en', 'word__speak');
     return card;
   }
 
@@ -998,6 +1019,7 @@
             back: wTr(wordsLang, w),
             ja: wordsLang === 'jp',
             en: wordsLang === 'en',
+            speak: wordsLang === 'jp' ? (wReading(wordsLang, w) || wTerm(wordsLang, w)) : wTerm(wordsLang, w),
             hint: 'нажмите, чтобы перевернуть',
             onChange: function () { updateCount(); updateWordsCount(); }
           }));
@@ -1068,6 +1090,7 @@
         back: k.ru,
         backSub: k.ro,
         ja: true,
+        speak: k.ch,
         onChange: updateKanaCount
       });
       card.style.gridColumn = String(k.col);
@@ -1176,7 +1199,10 @@
       who.lang = 'ru';
       row.appendChild(who);
       var txt = el('div');
-      txt.appendChild(el('div', 'dialog__jp', line[1]));
+      var jp = el('div', 'dialog__jp', line[1]);
+      jp.lang = 'ja';
+      addSpeak(jp, line[1], 'jp', 'inline-speak');
+      txt.appendChild(jp);
       addRu(txt, line[1], 'div');
       var ru = el('div', 'dialog__ru', line[2]);
       ru.lang = 'ru';
@@ -1195,6 +1221,7 @@
       card.appendChild(el('p', null, g[1]));
       var ex = el('div', 'gram__ex', g[2]);
       ex.lang = 'ja';
+      addSpeak(ex, g[2], 'jp', 'inline-speak');
       addRu(ex, g[2], 'span');
       var exRu = el('small', null, g[3]);
       exRu.lang = 'ru';
