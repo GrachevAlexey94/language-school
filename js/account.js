@@ -182,7 +182,7 @@
     }
     var lessons = 0;
     ['en', 'jp'].forEach(function (l) {
-      Object.keys(s.prog[l] || {}).forEach(function (k) { lessons += s.prog[l][k] || 0; });
+      Object.keys(s.prog[l] || {}).forEach(function (k) { if (!/-xt$/.test(k)) lessons += s.prog[l][k] || 0; });
     });
     var chapters = Object.keys(s.book || {}).filter(function (k) { return s.book[k]; }).length;
     var words = Object.keys(s.known || {}).filter(function (k) { return s.known[k] === 1; }).length;

@@ -221,7 +221,7 @@
         <div class="section__head reveal">
           <p class="eyebrow">Уроки</p>
           <h2>Ваш путь</h2>
-          <p>На каждом уровне 4 темы по 3 урока и практика. Пройдите все темы, и откроется следующий уровень.</p>
+          <p>На каждом уровне 16 тем по 5 уроков, 4 грамматические темы и экзамен. Сдайте экзамен, и откроется следующий уровень. Если заниматься по 3 урока в день, один уровень займёт около месяца.</p>
         </div>
         <div class="tabs" role="tablist">
           <button class="tab tab--en is-active" role="tab" aria-selected="true" data-path-lang="en">Английский</button>
@@ -260,13 +260,17 @@
         <div class="section__head reveal">
           <p class="eyebrow">Карточки</p>
           <h2>Слова по уровням</h2>
-          <p>Нажмите на карточку, чтобы увидеть перевод. Отмечайте слова, которые уже знаете.</p>
+          <p>192 слова на каждый уровень, 960 слов на язык. Нажмите на карточку, чтобы увидеть перевод. Отмечайте слова, которые уже знаете.</p>
         </div>
         <div class="tabs" role="tablist">
           <button class="tab tab--en is-active" role="tab" aria-selected="true" data-words-lang="en">Английский</button>
           <button class="tab tab--jp" role="tab" aria-selected="false" data-words-lang="jp">Японский</button>
         </div>
         <div class="levels-pick" id="words-levels" role="group" aria-label="Уровень"></div>
+        <label class="words__topic">
+          <span>Тема</span>
+          <select id="words-topic"></select>
+        </label>
         <p class="words__count" id="words-count" aria-live="polite"></p>
         <div class="words" id="words-grid"></div>
       </div>
@@ -436,6 +440,7 @@
 
   <script src="js/data.js"></script>
   <script src="js/course.js"></script>
+  <script src="js/grammar.js"></script>
   <script src="js/translit.js"></script>
   <script src="js/translit-en.js"></script>
   <script src="js/textbook.js"></script>
