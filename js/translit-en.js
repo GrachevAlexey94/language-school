@@ -187,5 +187,10 @@
     return ipa ? '[' + ipa + ']' : '';
   }
 
-  window.KitsuneEn = { toRu: toRu, toIpa: toIpa, ruFor: ruFor, ipaFor: ipaFor, ipaToRu: ipaToRu, has: ipaWord };
+  // Другие разделы (например, «Времена») добавляют свои слова: add({ word: 'ipa' })
+  function add(dict) {
+    Object.keys(dict).forEach(function (w) { if (!IPA[w.toLowerCase()]) IPA[w.toLowerCase()] = dict[w]; });
+  }
+
+  window.KitsuneEn = { toRu: toRu, toIpa: toIpa, ruFor: ruFor, ipaFor: ipaFor, ipaToRu: ipaToRu, has: ipaWord, add: add };
 })();

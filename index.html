@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..800&family=Nunito:ital,wght@0,400..800;1,400..800&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=20261219c">
+  <link rel="stylesheet" href="css/style.css?v=20261220a">
 </head>
 <body>
   <!-- Сакура: лепесток и цветок -->
@@ -61,6 +61,7 @@
       <nav class="nav" id="nav" aria-label="Основное меню">
         <a href="#test">Тест уровня</a>
         <a href="#learn">Уроки</a>
+        <a href="#tenses" data-only="en">Времена</a>
         <a href="#book" data-only="jp">Учебник</a>
         <a href="#words">Слова</a>
         <a href="#kana" data-only="jp">Азбука</a>
@@ -249,6 +250,22 @@
       </div>
     </section>
 
+    <!-- Времена английского -->
+    <section class="section section--tint" id="tenses" data-only="en">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Английский · 16 тем</p>
+          <h2>Времена английского</h2>
+          <p>Все 12 времён и другие способы сказать о будущем: going to, договорённости, «вот-вот», будущее в прошедшем. В каждой теме объяснение на русском, схема построения, слова-подсказки, примеры с транскрипцией и озвучкой, разбор частой ошибки и 8 упражнений.</p>
+        </div>
+        <div class="tenses" id="tenses-list"></div>
+        <div class="tenses__exam">
+          <p id="tenses-count"></p>
+          <button class="btn btn--primary btn--lg" id="tenses-mix">Проверка по всем временам: 20 заданий</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Учебник японского -->
     <section class="section section--tint" id="book" data-only="jp">
       <div class="container">
@@ -373,6 +390,31 @@
     </div>
   </div>
 
+  <!-- Тема «Времена английского» -->
+  <div class="lesson" id="tense" role="dialog" aria-modal="true" aria-labelledby="tense-title" hidden>
+    <div class="lesson__box chapter__box tense__box">
+      <div class="lesson__top">
+        <button class="lesson__close" id="tense-close" aria-label="Закрыть тему">✕</button>
+        <p class="lesson__title" id="tense-num"></p>
+      </div>
+      <h3 class="chapter__title" id="tense-title" lang="en"></h3>
+      <p class="tense__ru" id="tense-ru"></p>
+      <p class="tense__idea" id="tense-idea"></p>
+      <h4 class="chapter__h">Когда употребляется</h4>
+      <div class="tense__use" id="tense-use"></div>
+      <h4 class="chapter__h">Как строится</h4>
+      <div class="tense__form" id="tense-form"></div>
+      <p class="tense__markers"><b>Слова-подсказки:</b> <span id="tense-markers" lang="en"></span></p>
+      <h4 class="chapter__h">Примеры</h4>
+      <div class="tense__ex" id="tense-ex"></div>
+      <div class="tense__tip" id="tense-tip"></div>
+      <div class="lesson__foot">
+        <p class="lesson__feedback" id="tense-status"></p>
+        <button class="btn btn--primary btn--lg" id="tense-go">Упражнения</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Личный кабинет -->
   <div class="lesson" id="account" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
     <div class="lesson__box">
@@ -417,7 +459,8 @@
         <ul>
           <li><a href="#test">Тест уровня</a></li>
           <li><a href="#learn">Уроки</a></li>
-          <li><a href="#book">Учебник</a></li>
+          <li data-only="en"><a href="#tenses">Времена</a></li>
+          <li data-only="jp"><a href="#book">Учебник</a></li>
           <li><a href="#words">Слова</a></li>
           <li><a href="#kana">Азбука</a></li>
         </ul>
@@ -437,15 +480,16 @@
     </div>
   </footer>
 
-  <script src="js/data.js?v=20261219c"></script>
-  <script src="js/course.js?v=20261219c"></script>
-  <script src="js/grammar.js?v=20261219c"></script>
-  <script src="js/cards.js?v=20261219c"></script>
-  <script src="js/translit.js?v=20261219c"></script>
-  <script src="js/translit-en.js?v=20261219c"></script>
-  <script src="js/textbook.js?v=20261219c"></script>
-  <script src="js/speech.js?v=20261219c"></script>
-  <script src="js/main.js?v=20261219c"></script>
-  <script src="js/account.js?v=20261219c"></script>
+  <script src="js/data.js?v=20261220a"></script>
+  <script src="js/course.js?v=20261220a"></script>
+  <script src="js/grammar.js?v=20261220a"></script>
+  <script src="js/cards.js?v=20261220a"></script>
+  <script src="js/translit.js?v=20261220a"></script>
+  <script src="js/translit-en.js?v=20261220a"></script>
+  <script src="js/tenses.js?v=20261220a"></script>
+  <script src="js/textbook.js?v=20261220a"></script>
+  <script src="js/speech.js?v=20261220a"></script>
+  <script src="js/main.js?v=20261220a"></script>
+  <script src="js/account.js?v=20261220a"></script>
 </body>
 </html>
