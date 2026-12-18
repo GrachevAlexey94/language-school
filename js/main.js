@@ -555,10 +555,14 @@
       pathEl.appendChild(head);
       if (!expanded) return;
 
+      var prevStatus = null;
       units.forEach(function (unit, idx) {
         var status = unitStatus(pathLang, lvl, idx);
+        if (idx > 0) pathEl.appendChild(foxTrail(ZIGZAG[(idx - 1) % 4], ZIGZAG[idx % 4], prevStatus, status));
+        prevStatus = status;
         var count = progressOf(pathLang, unit.key);
         var li = el('li', 'node node--' + (status === 'wait' ? 'locked' : status) + (unit.grammar ? ' node--grammar' : '') + (unit.exam ? ' node--exam' : ''));
+        li.style.setProperty('--x', ZIGZAG[idx % 4]);
         var btn = el('button', 'node__btn', status === 'locked' ? '🔒' : status === 'done' ? '✓' : unit.icon);
         btn.disabled = status === 'locked' || status === 'wait';
         btn.setAttribute('aria-label', unit.title + (status === 'locked' ? ' (закрыто)' : ', уроков пройдено ' + Math.min(count, unit.total) + ' из ' + unit.total));
@@ -578,6 +582,27 @@
         pathEl.appendChild(li);
       });
     });
+  }
+
+  // Смещение тем змейкой: по центру, вправо, по центру, влево
+  var ZIGZAG = [0, 1, 0, -1];
+  var PAWS_PER_TRAIL = 4;
+
+  // Следы лисы от одной темы к другой. Пройденный отрезок — яркий,
+  // отрезок к текущей теме — с анимацией, закрытый — бледный.
+  function foxTrail(from, to, prevStatus, status) {
+    var state = prevStatus !== 'done' ? 'locked' : status === 'done' ? 'done' : 'current';
+    var li = el('li', 'path__trail path__trail--' + state);
+    li.setAttribute('aria-hidden', 'true');
+    li.style.setProperty('--from', from);
+    li.style.setProperty('--to', to);
+    for (var i = 0; i < PAWS_PER_TRAIL; i++) {
+      var paw = el('span', 'paw' + (i % 2 ? ' paw--right' : ''));
+      paw.style.setProperty('--t', (i + 0.5) / PAWS_PER_TRAIL);
+      paw.style.setProperty('--i', i);
+      li.appendChild(paw);
+    }
+    return li;
   }
 
   function startUnitLesson(lang, lvl, unit) {
