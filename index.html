@@ -58,9 +58,9 @@
       <nav class="nav" id="nav" aria-label="Основное меню">
         <a href="#test">Тест уровня</a>
         <a href="#learn">Уроки</a>
-        <a href="#book">Учебник</a>
+        <a href="#book" data-only="jp">Учебник</a>
         <a href="#words">Слова</a>
-        <a href="#kana">Азбука</a>
+        <a href="#kana" data-only="jp">Азбука</a>
         <a href="#reviews">Отзывы</a>
         <a href="#faq">Вопросы</a>
         <a href="#test" class="btn btn--primary nav__cta">Пройти тест</a>
@@ -108,8 +108,8 @@
           <h1>Английский и японский <br>по&nbsp;5&nbsp;минут <span class="accent-jp">в&nbsp;день</span></h1>
           <p class="hero__lead">Пройдите тест, узнайте свой уровень и учитесь короткими уроками-играми. Без оплаты, без подписок и без рекламы.</p>
           <div class="hero__actions">
-            <a href="#test" class="btn btn--primary btn--lg">Узнать свой уровень</a>
-            <a href="#learn" class="btn btn--ghost btn--lg">Начать с нуля</a>
+            <a href="#learn" class="btn btn--en btn--lg" data-set-lang="en">Учить английский</a>
+            <a href="#learn" class="btn btn--jp btn--lg" data-set-lang="jp">Учить японский</a>
           </div>
           <ul class="hero__stats">
             <li><strong>0 ₽</strong><span>за всё обучение</span></li>
@@ -133,6 +133,17 @@
       </div>
     </section>
 
+    <!-- Переключатель разделов: английский / японский -->
+    <div class="langbar" id="langbar">
+      <div class="container langbar__inner">
+        <span class="langbar__label">Раздел:</span>
+        <div class="tabs langbar__tabs" role="tablist" aria-label="Язык обучения">
+          <button class="tab tab--en" role="tab" aria-selected="false" data-site-lang="en"><span class="langbar__flag">EN</span> Английский</button>
+          <button class="tab tab--jp" role="tab" aria-selected="false" data-site-lang="jp"><span class="langbar__flag" lang="ja">日本</span> Японский</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Как это работает -->
     <section class="section" id="how">
       <div class="container">
@@ -145,7 +156,7 @@
           <div class="step reveal">
             <span class="step__num">1</span>
             <h3>Тест уровня</h3>
-            <p>15 вопросов от простых к сложным. Узнаете свой уровень: от A1 до C1 в английском и от N5 до N1 в японском.</p>
+            <p>15 вопросов от простых к сложным. Узнаете свой уровень: <span data-only="en">от A1 до C1</span><span data-only="jp">от N5 до N1</span>.</p>
           </div>
           <div class="step reveal">
             <span class="step__num">2</span>
@@ -170,7 +181,7 @@
     <section class="section section--tint" id="test">
       <div class="container container--narrow">
         <div class="section__head reveal">
-          <p class="eyebrow">Тест уровня</p>
+          <p class="eyebrow"><span data-lang-name></span> · тест уровня</p>
           <h2>Какой у вас уровень?</h2>
           <p>Займёт около 5 минут. Если не знаете ответ, не угадывайте: нажмите «Не знаю».</p>
         </div>
@@ -178,15 +189,14 @@
         <div class="panel" id="quiz">
           <!-- Шаг 1: выбор языка -->
           <div class="quiz__screen" data-screen="start">
-            <p class="panel__title">Какой язык проверяем?</p>
-            <div class="lang-pick">
-              <button class="lang-btn lang-btn--en" data-quiz-lang="en">
+            <div class="lang-pick lang-pick--single">
+              <button class="lang-btn lang-btn--en" data-only="en" data-quiz-lang="en">
                 <span class="lang-btn__flag">EN</span>
-                <span><b>Английский</b><small>уровни A1–C1</small></span>
+                <span><b>Начать тест по английскому</b><small>уровни A1–C1</small></span>
               </button>
-              <button class="lang-btn lang-btn--jp" data-quiz-lang="jp">
+              <button class="lang-btn lang-btn--jp" data-only="jp" data-quiz-lang="jp">
                 <span class="lang-btn__flag" lang="ja">日本</span>
-                <span><b>Японский</b><small>уровни N5–N1</small></span>
+                <span><b>Начать тест по японскому</b><small>уровни N5–N1</small></span>
               </button>
             </div>
           </div>
@@ -219,13 +229,9 @@
     <section class="section" id="learn">
       <div class="container container--narrow">
         <div class="section__head reveal">
-          <p class="eyebrow">Уроки</p>
+          <p class="eyebrow"><span data-lang-name></span> · уроки</p>
           <h2>Ваш путь</h2>
           <p>На каждом уровне 16 тем по 5 уроков, 4 грамматические темы и экзамен. Сдайте экзамен, и откроется следующий уровень. Если заниматься по 3 урока в день, один уровень займёт около месяца.</p>
-        </div>
-        <div class="tabs" role="tablist">
-          <button class="tab tab--en is-active" role="tab" aria-selected="true" data-path-lang="en">Английский</button>
-          <button class="tab tab--jp" role="tab" aria-selected="false" data-path-lang="jp">Японский</button>
         </div>
         <p class="path__level" id="path-level"></p>
         <div class="daily" id="daily-goal">
@@ -243,7 +249,7 @@
     </section>
 
     <!-- Учебник японского -->
-    <section class="section section--tint" id="book">
+    <section class="section section--tint" id="book" data-only="jp">
       <div class="container">
         <div class="section__head reveal">
           <p class="eyebrow">Японский · 23 главы</p>
@@ -258,13 +264,9 @@
     <section class="section" id="words">
       <div class="container">
         <div class="section__head reveal">
-          <p class="eyebrow">Карточки</p>
+          <p class="eyebrow"><span data-lang-name></span> · карточки</p>
           <h2>Слова по уровням</h2>
-          <p>192 слова на каждый уровень, 960 слов на язык. Нажмите на карточку, чтобы увидеть перевод. Отмечайте слова, которые уже знаете.</p>
-        </div>
-        <div class="tabs" role="tablist">
-          <button class="tab tab--en is-active" role="tab" aria-selected="true" data-words-lang="en">Английский</button>
-          <button class="tab tab--jp" role="tab" aria-selected="false" data-words-lang="jp">Японский</button>
+          <p>192 слова на каждый уровень, всего 960 слов. Нажмите на карточку, чтобы увидеть перевод. Отмечайте слова, которые уже знаете.</p>
         </div>
         <div class="levels-pick" id="words-levels" role="group" aria-label="Уровень"></div>
         <label class="words__topic">
@@ -277,7 +279,7 @@
     </section>
 
     <!-- Азбука -->
-    <section class="section section--tint" id="kana">
+    <section class="section section--tint" id="kana" data-only="jp">
       <div class="container">
         <div class="section__head reveal">
           <p class="eyebrow" lang="ja">あ · ア</p>
@@ -329,11 +331,11 @@
           </details>
           <details class="faq__item reveal">
             <summary>Насколько точен тест уровня?</summary>
-            <p>Тест даёт ориентир, чтобы вы начали с подходящей темы. Это не официальный экзамен вроде IELTS или JLPT, но уровни соответствуют их шкалам.</p>
+            <p>Тест даёт ориентир, чтобы вы начали с подходящей темы. Это не официальный экзамен <span data-only="en">вроде IELTS, но уровни соответствуют шкале CEFR (A1–C1).</span><span data-only="jp">вроде JLPT, но уровни соответствуют его шкале (N5–N1).</span></p>
           </details>
           <details class="faq__item reveal">
             <summary>Я никогда не учил язык. С чего начать?</summary>
-            <p>Нажмите «Начать с нуля» и откройте первую тему. Для японского это хирагана, для английского приветствия.</p>
+            <p>Выберите язык в разделе вверху страницы и откройте первую тему в «Уроках». <span data-only="jp">В японском это хирагана.</span><span data-only="en">В английском это приветствия.</span></p>
           </details>
           <details class="faq__item reveal">
             <summary>Как работает серия дней?</summary>
