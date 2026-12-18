@@ -15,7 +15,7 @@
   --radius: 18px;
   --shadow: 0 10px 30px rgba(31, 35, 51, .08);
   --header-h: 72px;
-  --font: "Segoe UI", "Helvetica Neue", Arial, system-ui, -apple-system, sans-serif;
+  --font: "Nunito", "Noto Sans JP", "Segoe UI", "Helvetica Neue", Arial, system-ui, -apple-system, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
