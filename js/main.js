@@ -188,6 +188,31 @@
     node.appendChild(span);
   }
 
+  /* Транскрипция под английским текстом: [IPA] для слов и коротких выражений + русская */
+  var EN = window.KitsuneEn;
+  function addEn(node, text, opts) {
+    opts = opts || {};
+    var ru = EN.ruFor(text);
+    if (!ru) return;
+    var ipa = opts.ipa === false ? '' : EN.ipaFor(text);
+    var span = el(opts.tag || 'span', 'ru-tr en-tr');
+    if (ipa) {
+      var ip = el('span', 'en-tr__ipa', ipa);
+      ip.title = 'Международная транскрипция';
+      span.appendChild(ip);
+    }
+    var r = el('span', 'en-tr__ru', ru);
+    r.lang = 'ru';
+    r.title = 'Как произносится (ударение отмечено знаком ´)';
+    span.appendChild(r);
+    node.appendChild(span);
+  }
+  // Транскрипция для текста урока или теста на любом из языков
+  function addTr(node, text, lang, opts) {
+    if (lang === 'jp') addRu(node, text);
+    else if (lang === 'en') addEn(node, text, opts);
+  }
+
   /* ===================== Тест уровня ===================== */
   var quiz = document.getElementById('quiz');
   var quizLang = null;
@@ -220,13 +245,13 @@
     var q = document.getElementById('quiz-q');
     q.textContent = item.q;
     setLangAttr(q, quizLang);
-    if (quizLang === 'jp' && !/^Как читается/.test(item.q)) addRu(q, item.q);
+    if (!/^Как читается/.test(item.q)) addTr(q, item.q, quizLang);
     var box = document.getElementById('quiz-options');
     box.innerHTML = '';
     item.options.forEach(function (text, idx) {
       var b = el('button', 'option', text);
       setLangAttr(b, quizLang);
-      if (quizLang === 'jp') addRu(b, text);
+      addTr(b, text, quizLang);
       b.addEventListener('click', function () { answerQuestion(idx); });
       box.appendChild(b);
     });
@@ -545,7 +570,7 @@
     lessonQ.hidden = false;
     lessonQ.textContent = task.q;
     setLangAttr(lessonQ, lesson.lang);
-    if (lesson.lang === 'jp' && !task.noRu && !/^Как читается/.test(task.q)) addRu(lessonQ, task.q);
+    if (!task.noRu && !/^Как читается/.test(task.q)) addTr(lessonQ, task.q, lesson.lang);
     lessonBody.innerHTML = '';
     lessonCheck.textContent = 'Проверить';
     lessonCheck.disabled = true;
@@ -561,7 +586,7 @@
     task.options.forEach(function (text, idx) {
       var b = el('button', 'option', text);
       setLangAttr(b, lesson.lang);
-      if (lesson.lang === 'jp' && !task.noRu) addRu(b, text);
+      if (!task.noRu) addTr(b, text, lesson.lang);
       b.addEventListener('click', function () {
         if (lesson.checked) return;
         selected = idx;
@@ -591,13 +616,13 @@
     shuffle(task.answer.concat(task.extra || [])).forEach(function (word) {
       var chip = el('button', 'chip', word);
       setLangAttr(chip, lesson.lang);
-      if (lesson.lang === 'jp') addRu(chip, word);
+      addTr(chip, word, lesson.lang, { ipa: false });
       chip.addEventListener('click', function () {
         if (lesson.checked) return;
         chip.disabled = true;
         var placed = el('button', 'chip', word);
         setLangAttr(placed, lesson.lang);
-        if (lesson.lang === 'jp') addRu(placed, word);
+        addTr(placed, word, lesson.lang, { ipa: false });
         picked.push(word);
         placed.addEventListener('click', function () {
           if (lesson.checked) return;
@@ -724,6 +749,7 @@
       front.appendChild(r);
     }
     if (opts.ja && opts.ru !== false) addRu(front, opts.sub || opts.front);
+    if (opts.en) addEn(front, opts.front);
     if (opts.hint) front.appendChild(el('span', 'word__hint', opts.hint));
     var back = el('span', 'word__face word__face--back');
     back.appendChild(el('span', 'word__tr', opts.back));
@@ -774,6 +800,7 @@
           sub: wReading(wordsLang, w),
           back: wTr(wordsLang, w),
           ja: wordsLang === 'jp',
+          en: wordsLang === 'en',
           hint: 'нажмите, чтобы перевернуть',
           onChange: updateWordsCount
         }));
