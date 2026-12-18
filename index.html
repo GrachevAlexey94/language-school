@@ -65,6 +65,7 @@
         <a href="#book" data-only="jp">Учебник</a>
         <a href="#words">Слова</a>
         <a href="#kana" data-only="jp">Азбука</a>
+        <a href="#kanji" data-only="jp">Кандзи</a>
         <a href="#reviews">Отзывы</a>
         <a href="#faq">Вопросы</a>
         <a href="#test" class="btn btn--primary nav__cta">Пройти тест</a>
@@ -312,6 +313,24 @@
       </div>
     </section>
 
+    <!-- Кандзи -->
+    <section class="section" id="kanji" data-only="jp">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow"><span lang="ja">漢字</span> · кандзи</p>
+          <h2>Кандзи по уровням JLPT</h2>
+          <p>Все 2211 иероглифов экзамена JLPT от N5 до N1. Откройте набор и нажмите на кандзи: на карточке значение, онъёми (китайское чтение, катаканой) и кунъёми (японское чтение, хираганой) с русской транскрипцией, примеры слов и озвучка. Проверяйте себя в тренировке и отмечайте выученные.</p>
+        </div>
+        <div class="levels-pick" id="kanji-levels" role="group" aria-label="Уровень JLPT"></div>
+        <div class="kana__bar">
+          <p class="words__count" id="kanji-count" aria-live="polite"></p>
+          <button class="btn btn--primary" id="kanji-train">Тренировка: 10 кандзи</button>
+        </div>
+        <div class="topics" id="kanji-grid"></div>
+        <p class="kanji__source">Чтения: словарь KANJIDIC (© EDRDG, CC BY-SA 4.0), уровни: списки JLPT Джонатана Уоллера (tanos.co.uk). Русские значения написаны для сайта.</p>
+      </div>
+    </section>
+
     <!-- Отзывы -->
     <section class="section" id="reviews">
       <div class="container container--narrow">
@@ -415,6 +434,22 @@
     </div>
   </div>
 
+  <!-- Карточка кандзи -->
+  <div class="lesson" id="kanji-card" role="dialog" aria-modal="true" aria-labelledby="kanji-card-title" hidden>
+    <div class="lesson__box kanji-card__box">
+      <div class="lesson__top">
+        <button class="lesson__close" id="kanji-card-close" aria-label="Закрыть карточку">✕</button>
+        <p class="lesson__title" id="kanji-card-pos"></p>
+      </div>
+      <div id="kanji-card-body"></div>
+      <div class="kanji-card__nav">
+        <button class="btn btn--ghost" id="kanji-prev" aria-label="Предыдущий кандзи">←</button>
+        <button class="btn btn--primary" id="kanji-known">Знаю</button>
+        <button class="btn btn--ghost" id="kanji-next" aria-label="Следующий кандзи">→</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Личный кабинет -->
   <div class="lesson" id="account" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
     <div class="lesson__box">
@@ -463,6 +498,7 @@
           <li data-only="jp"><a href="#book">Учебник</a></li>
           <li><a href="#words">Слова</a></li>
           <li><a href="#kana">Азбука</a></li>
+          <li><a href="#kanji">Кандзи</a></li>
         </ul>
       </div>
       <div>
@@ -488,6 +524,7 @@
   <script src="js/translit-en.js?v=20261220a"></script>
   <script src="js/tenses.js?v=20261220a"></script>
   <script src="js/textbook.js?v=20261220a"></script>
+  <script src="js/kanji.js?v=20261220a"></script>
   <script src="js/speech.js?v=20261220a"></script>
   <script src="js/main.js?v=20261220a"></script>
   <script src="js/account.js?v=20261220a"></script>

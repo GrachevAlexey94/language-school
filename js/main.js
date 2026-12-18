@@ -1118,6 +1118,292 @@
     openLesson({ lang: 'jp', title: KANA_NAMES[kanaScript] + ' · тренировка', tasks: tasks });
   });
 
+  /* ===================== Кандзи по уровням JLPT (js/kanji.js) ===================== */
+  // Кандзи: [знак, значение, онъёми[], кунъёми[] («た.べる»), черт, примеры [[слово, чтение, перевод]], 1 — для имён]
+  var KANJI = window.KITSUNE_KANJI || [];
+  var kanjiLevel = 0;
+  var kanjiOpen = {}; // открытые наборы: 'уровень:номер' → true
+  var kanjiGrid = document.getElementById('kanji-grid');
+  var kanjiLevelsEl = document.getElementById('kanji-levels');
+  var kanjiCardEl = document.getElementById('kanji-card');
+  var kanjiCardBody = document.getElementById('kanji-card-body');
+  var kanjiKnownBtn = document.getElementById('kanji-known');
+  var kanjiCard = null; // { list, index, onChange }
+  var kanjiLastFocus = null;
+
+  // Слова из примеров тоже в словарь транскрипции, чтобы под ними была русская запись
+  KANJI.forEach(function (lvl) {
+    lvl.forEach(function (group) { group.forEach(function (k) { RU.addWords(k[5]); }); });
+  });
+
+  function kanjiKey(k) { return 'kanji:' + k[0]; }
+  function kanjiShort(k) { return k[1].split(';')[0]; }
+  function kanjiLevelList(lvl) { return [].concat.apply([], KANJI[lvl] || []); }
+  function kanjiKnownCount(list) {
+    return list.filter(function (k) { return state.known[kanjiKey(k)] === 1; }).length;
+  }
+  function kunPlain(r) { return r.replace(/[.～]/g, ''); }
+  function onLabel(k) { return k[2].join('、'); }
+
+  function setKanjiKnown(k, on) {
+    if (on) {
+      if (state.known[kanjiKey(k)] == null) addXp(1);
+      state.known[kanjiKey(k)] = 1;
+    } else if (state.known[kanjiKey(k)] === 1) {
+      state.known[kanjiKey(k)] = -1;
+    }
+    save();
+  }
+
+  function renderKanji() {
+    if (!kanjiGrid || !KANJI.length) return;
+    kanjiLevelsEl.innerHTML = '';
+    DATA.languages.jp.levels.forEach(function (name, idx) {
+      var chip = el('button', 'level-chip' + (idx === kanjiLevel ? ' is-active' : ''), name);
+      chip.setAttribute('aria-pressed', String(idx === kanjiLevel));
+      chip.addEventListener('click', function () { kanjiLevel = idx; renderKanji(); });
+      kanjiLevelsEl.appendChild(chip);
+    });
+
+    kanjiGrid.innerHTML = '';
+    var from = 1;
+    (KANJI[kanjiLevel] || []).forEach(function (group, idx) {
+      var key = kanjiLevel + ':' + idx;
+      var box = el('div', 'topic');
+      var head = el('button', 'topic__head');
+      head.type = 'button';
+      var icon = el('span', 'topic__icon kanji__icon', group[0][0]);
+      icon.lang = 'ja';
+      head.appendChild(icon);
+      var title = 'Набор ' + (idx + 1) + ' · кандзи ' + from + '–' + (from + group.length - 1);
+      from += group.length;
+      head.appendChild(el('span', 'topic__title', title));
+      var count = el('span', 'topic__count');
+      head.appendChild(count);
+      head.appendChild(el('span', 'topic__arrow', '▾'));
+      var body = el('div', 'topic__body');
+      var grid = el('div', 'kanji-tiles');
+      grid.lang = 'ja';
+      var foot = el('div', 'topic__foot');
+      foot.appendChild(el('span', 'topic__progress', 'Нажмите на кандзи, чтобы открыть карточку'));
+      var train = el('button', 'btn btn--primary', 'Тренировка по набору');
+      train.type = 'button';
+      train.addEventListener('click', function () { startKanjiTraining(group, title); });
+      foot.appendChild(train);
+      body.appendChild(grid);
+      body.appendChild(foot);
+
+      function updateCount() {
+        var n = kanjiKnownCount(group);
+        count.textContent = n + '/' + group.length;
+        box.classList.toggle('is-done', n === group.length);
+      }
+      function fill() {
+        grid.innerHTML = '';
+        group.forEach(function (k, i) {
+          var tile = el('button', 'kanji-tile' + (state.known[kanjiKey(k)] === 1 ? ' is-known' : ''));
+          tile.type = 'button';
+          tile.appendChild(el('span', 'kanji-tile__ch', k[0]));
+          var m = el('span', 'kanji-tile__ru', kanjiShort(k));
+          m.lang = 'ru';
+          tile.appendChild(m);
+          tile.setAttribute('aria-label', k[0] + ' — ' + kanjiShort(k) + (state.known[kanjiKey(k)] === 1 ? ', выучен' : ''));
+          tile.addEventListener('click', function () {
+            openKanjiCard(group, i, function () { fill(); updateCount(); updateKanjiCount(); });
+          });
+          grid.appendChild(tile);
+        });
+      }
+      function setOpen(open) {
+        if (open && !grid.childNodes.length) fill();
+        body.hidden = !open;
+        box.classList.toggle('is-open', open);
+        head.setAttribute('aria-expanded', String(open));
+        if (open) kanjiOpen[key] = true; else delete kanjiOpen[key];
+      }
+      head.addEventListener('click', function () { setOpen(!box.classList.contains('is-open')); });
+
+      updateCount();
+      box.appendChild(head);
+      box.appendChild(body);
+      kanjiGrid.appendChild(box);
+      setOpen(!!kanjiOpen[key]);
+    });
+    updateKanjiCount();
+  }
+
+  function updateKanjiCount() {
+    var list = kanjiLevelList(kanjiLevel);
+    document.getElementById('kanji-count').textContent =
+      'Уровень ' + DATA.languages.jp.levels[kanjiLevel] + ': знаю ' + kanjiKnownCount(list) + ' из ' + list.length + ' кандзи';
+  }
+
+  // Строка чтений: каждое чтение с транскрипцией, кнопка озвучивает все чтения подряд
+  function kanjiReadings(label, hint, list, kun) {
+    var row = el('div', 'kanji-card__row');
+    var head = el('div', 'kanji-card__label');
+    head.appendChild(el('b', null, label));
+    head.appendChild(el('small', null, hint));
+    row.appendChild(head);
+    var box = el('div', 'kanji-card__readings');
+    if (!list.length) box.appendChild(el('span', 'kanji-card__none', 'нет'));
+    list.forEach(function (r) {
+      var item = el('span', 'kanji-reading');
+      var jp = el('span', 'kanji-reading__jp');
+      jp.lang = 'ja';
+      if (kun && r.indexOf('.') !== -1) {
+        var parts = r.split('.');
+        jp.appendChild(document.createTextNode(parts[0].replace('～', '')));
+        jp.appendChild(el('span', 'kanji-reading__okuri', parts[1].replace('～', '')));
+        if (/^～/.test(r)) jp.insertBefore(document.createTextNode('～'), jp.firstChild);
+        if (/～$/.test(r)) jp.appendChild(document.createTextNode('～'));
+      } else {
+        jp.textContent = r;
+      }
+      item.appendChild(jp);
+      addRu(item, kunPlain(r));
+      box.appendChild(item);
+    });
+    row.appendChild(box);
+    if (list.length) addSpeak(row, list.map(kunPlain).join('、'), 'jp', 'kanji-card__speak');
+    return row;
+  }
+
+  function renderKanjiCard() {
+    var c = kanjiCard;
+    var k = c.list[c.index];
+    var known = state.known[kanjiKey(k)] === 1;
+    document.getElementById('kanji-card-pos').textContent =
+      'Кандзи ' + DATA.languages.jp.levels[kanjiLevel] + ' · ' + (c.index + 1) + ' из ' + c.list.length;
+    kanjiCardBody.innerHTML = '';
+    var top = el('div', 'kanji-card__top');
+    var big = el('div', 'kanji-card__ch' + (known ? ' is-known' : ''), k[0]);
+    big.lang = 'ja';
+    big.id = 'kanji-card-title';
+    top.appendChild(big);
+    var info = el('div', 'kanji-card__info');
+    info.appendChild(el('p', 'kanji-card__ru', k[1]));
+    info.appendChild(el('p', 'kanji-card__meta', 'Черт: ' + k[4] + (known ? ' · ✓ выучен' : '')));
+    top.appendChild(info);
+    kanjiCardBody.appendChild(top);
+
+    kanjiCardBody.appendChild(kanjiReadings('Онъёми', 'китайское чтение, в словах из нескольких кандзи', k[2], false));
+    kanjiCardBody.appendChild(kanjiReadings('Кунъёми', 'японское чтение, обычно когда кандзи стоит один', k[3], true));
+
+    kanjiCardBody.appendChild(el('h4', 'chapter__h', 'Примеры слов'));
+    if (k[5].length) {
+      var ul = el('ul', 'kanji-examples');
+      k[5].forEach(function (ex) {
+        var li = el('li', 'kanji-example');
+        var jp = el('div', 'kanji-example__jp');
+        var w = el('span', 'kanji-example__word', ex[0]);
+        w.lang = 'ja';
+        jp.appendChild(w);
+        var r = el('span', 'kanji-example__reading', ex[1]);
+        r.lang = 'ja';
+        jp.appendChild(r);
+        addSpeak(jp, ex[1], 'jp', 'inline-speak');
+        li.appendChild(jp);
+        addRu(li, ex[1], 'div');
+        li.appendChild(el('div', 'kanji-example__tr', ex[2]));
+        ul.appendChild(li);
+      });
+      kanjiCardBody.appendChild(ul);
+    } else {
+      kanjiCardBody.appendChild(el('p', 'kanji-card__none', k[6]
+        ? 'Это кандзи для имён (дзиммэйё): чаще всего встречается в именах людей и названиях мест.'
+        : 'Примеров пока нет.'));
+    }
+    if (k[6] && k[5].length) kanjiCardBody.appendChild(el('p', 'kanji-card__note', 'Кандзи для имён (дзиммэйё): часто встречается в именах и названиях.'));
+
+    kanjiKnownBtn.textContent = known ? '✓ Выучен' : 'Знаю';
+    kanjiKnownBtn.classList.toggle('is-known', known);
+    kanjiKnownBtn.setAttribute('aria-pressed', String(known));
+    document.getElementById('kanji-prev').disabled = c.index === 0;
+    document.getElementById('kanji-next').disabled = c.index === c.list.length - 1;
+  }
+
+  function openKanjiCard(list, index, onChange) {
+    kanjiCard = { list: list, index: index, onChange: onChange };
+    kanjiLastFocus = document.activeElement;
+    kanjiCardEl.hidden = false;
+    document.body.classList.add('menu-open');
+    renderKanjiCard();
+    document.getElementById('kanji-card-close').focus();
+  }
+  function closeKanjiCard() {
+    if (kanjiCardEl.hidden) return;
+    kanjiCardEl.hidden = true;
+    document.body.classList.remove('menu-open');
+    if (SPEECH && window.speechSynthesis) window.speechSynthesis.cancel();
+    var cb = kanjiCard && kanjiCard.onChange;
+    kanjiCard = null;
+    if (cb) cb();
+    if (kanjiLastFocus && document.contains(kanjiLastFocus)) kanjiLastFocus.focus();
+  }
+  function moveKanjiCard(step) {
+    var i = kanjiCard.index + step;
+    if (i < 0 || i >= kanjiCard.list.length) return;
+    kanjiCard.index = i;
+    renderKanjiCard();
+  }
+  document.getElementById('kanji-card-close').addEventListener('click', closeKanjiCard);
+  kanjiCardEl.addEventListener('click', function (e) { if (e.target === kanjiCardEl) closeKanjiCard(); });
+  document.getElementById('kanji-prev').addEventListener('click', function () { moveKanjiCard(-1); });
+  document.getElementById('kanji-next').addEventListener('click', function () { moveKanjiCard(1); });
+  kanjiKnownBtn.addEventListener('click', function () {
+    var k = kanjiCard.list[kanjiCard.index];
+    var nowKnown = state.known[kanjiKey(k)] !== 1;
+    setKanjiKnown(k, nowKnown);
+    // Отметили — сразу следующий кандзи, как в стопке карточек
+    if (nowKnown && kanjiCard.index < kanjiCard.list.length - 1) moveKanjiCard(1);
+    else renderKanjiCard();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (kanjiCardEl.hidden) return;
+    if (e.key === 'Escape') closeKanjiCard();
+    else if (e.key === 'ArrowLeft') moveKanjiCard(-1);
+    else if (e.key === 'ArrowRight') moveKanjiCard(1);
+  });
+
+  // Тренировка: 10 кандзи (сначала невыученные), задания четырёх видов
+  function kanjiTasks(source, pool) {
+    var meanings = pool.map(function (k) { return k[1]; });
+    var chars = pool.map(function (k) { return k[0]; });
+    var exAll = [].concat.apply([], pool.map(function (k) { return k[5]; }));
+    var readings = exAll.map(function (x) { return x[1]; });
+    var trs = exAll.map(function (x) { return x[2]; });
+    return shuffle(source).map(function (k, i) {
+      var ex = k[5].length ? k[5][Math.floor(Math.random() * k[5].length)] : null;
+      var kind = ex ? i % 4 : i % 2;
+      var t;
+      if (kind === 0) {
+        t = makeChoice('Что значит кандзи «' + k[0] + '»?', k[1], meanings);
+        t.noRu = true;
+      } else if (kind === 1) {
+        t = makeChoice('Какой кандзи значит «' + k[1] + '»?', k[0], chars);
+        t.noRu = true;
+      } else if (kind === 2) {
+        t = makeChoice('Как читается «' + ex[0] + '»?', ex[1], readings);
+      } else {
+        t = makeChoice('Что значит «' + ex[0] + '» (' + ex[1] + ')?', ex[2], trs);
+      }
+      return t;
+    });
+  }
+
+  function startKanjiTraining(list, title) {
+    var unknown = list.filter(function (k) { return state.known[kanjiKey(k)] !== 1; });
+    var source = shuffle(unknown.length >= 10 ? unknown : list).slice(0, 10);
+    // Неверные варианты — из того же уровня, чтобы их было из чего выбрать
+    var pool = list.length >= 20 ? list : kanjiLevelList(kanjiLevel);
+    openLesson({ lang: 'jp', title: title + ' · тренировка', tasks: kanjiTasks(source, pool) });
+  }
+
+  document.getElementById('kanji-train').addEventListener('click', function () {
+    startKanjiTraining(kanjiLevelList(kanjiLevel), 'Кандзи ' + DATA.languages.jp.levels[kanjiLevel]);
+  });
+
   var reviewLink = document.getElementById('review-link');
   if (REVIEW_URL) {
     reviewLink.href = REVIEW_URL;
@@ -1493,6 +1779,8 @@
   renderStats(false);
   setSiteLang(savedLang());
   renderKana();
+  kanjiLevel = currentLevel('jp');
+  renderKanji();
   renderBook();
   renderTenses();
   document.getElementById('year').textContent = new Date().getFullYear();
