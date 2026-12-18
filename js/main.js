@@ -929,6 +929,7 @@
     return card;
   }
 
+  var WORDS_PAGE = 10; // сколько карточек темы показывать за раз
   var wordsOpen = {}; // открытые темы: 'lang:level:index' → true
   var CARDS = window.KITSUNE_CARDS || {};
 
@@ -964,32 +965,57 @@
       var count = el('span', 'topic__count');
       head.appendChild(count);
       head.appendChild(el('span', 'topic__arrow', '▾'));
+      var body = el('div', 'topic__body');
       var cards = el('div', 'words topic__cards');
-      var filled = false;
+      var foot = el('div', 'topic__foot');
+      var progress = el('span', 'topic__progress');
+      var next = el('button', 'btn btn--primary topic__next', 'Далее →');
+      next.type = 'button';
+      foot.appendChild(progress);
+      foot.appendChild(next);
+      body.appendChild(cards);
+      body.appendChild(foot);
+
+      // Слова темы идут порциями по WORDS_PAGE в случайном порядке
+      var order = [];
+      var pos = 0;
 
       function updateCount() {
         var k = topicKnown(theme);
         count.textContent = k + '/' + theme.words.length;
         box.classList.toggle('is-done', k === theme.words.length);
       }
+      function showPage() {
+        if (pos >= order.length) { order = shuffle(theme.words); pos = 0; }
+        var page = order.slice(pos, pos + WORDS_PAGE);
+        cards.innerHTML = '';
+        page.forEach(function (w) {
+          cards.appendChild(flipCard({
+            key: wordsLang + ':' + wTerm(wordsLang, w),
+            cls: 'word--' + wordsLang,
+            front: wTerm(wordsLang, w),
+            sub: wReading(wordsLang, w),
+            back: wTr(wordsLang, w),
+            ja: wordsLang === 'jp',
+            en: wordsLang === 'en',
+            hint: 'нажмите, чтобы перевернуть',
+            onChange: function () { updateCount(); updateWordsCount(); }
+          }));
+        });
+        pos += page.length;
+        progress.textContent = 'Слова ' + (pos - page.length + 1) + '–' + pos + ' из ' + order.length;
+        var last = pos >= order.length;
+        next.textContent = last ? 'Заново, в новом порядке ↻' : 'Далее →';
+        foot.hidden = order.length <= WORDS_PAGE;
+      }
+      next.addEventListener('click', function () {
+        showPage();
+        var top = box.getBoundingClientRect().top + window.pageYOffset - 90;
+        if (box.getBoundingClientRect().top < 0) window.scrollTo({ top: top, behavior: 'smooth' });
+      });
       function setOpen(open) {
-        if (open && !filled) {
-          filled = true;
-          theme.words.forEach(function (w) {
-            cards.appendChild(flipCard({
-              key: wordsLang + ':' + wTerm(wordsLang, w),
-              cls: 'word--' + wordsLang,
-              front: wTerm(wordsLang, w),
-              sub: wReading(wordsLang, w),
-              back: wTr(wordsLang, w),
-              ja: wordsLang === 'jp',
-              en: wordsLang === 'en',
-              hint: 'нажмите, чтобы перевернуть',
-              onChange: function () { updateCount(); updateWordsCount(); }
-            }));
-          });
-        }
-        cards.hidden = !open;
+        if (open && !order.length) showPage();
+        body.hidden = !open;
         box.classList.toggle('is-open', open);
         head.setAttribute('aria-expanded', String(open));
         if (open) wordsOpen[key] = true; else delete wordsOpen[key];
@@ -998,7 +1024,7 @@
 
       updateCount();
       box.appendChild(head);
-      box.appendChild(cards);
+      box.appendChild(body);
       wordsGrid.appendChild(box);
       setOpen(!!wordsOpen[key]);
     });
