@@ -877,7 +877,11 @@
   function flipCard(opts) {
     var isKnown = state.known[opts.key] === 1;
     var card = el('div', 'word ' + opts.cls + (isKnown ? ' is-known' : ''));
-    var inner = el('button', 'word__inner');
+    // div вместо button: в Safari на iPhone 3D-переворот внутри <button> не работает
+    var inner = el('div', 'word__inner');
+    inner.setAttribute('role', 'button');
+    inner.tabIndex = 0;
+    inner.setAttribute('aria-pressed', 'false');
     inner.setAttribute('aria-label', opts.front + ', перевернуть');
     var front = el('span', 'word__face word__face--front');
     var t = el('span', 'word__term', opts.front);
@@ -896,7 +900,14 @@
     if (opts.backSub) back.appendChild(el('span', 'word__reading', opts.backSub));
     inner.appendChild(front);
     inner.appendChild(back);
-    inner.addEventListener('click', function () { card.classList.toggle('is-flipped'); });
+    function flip() {
+      var flipped = card.classList.toggle('is-flipped');
+      inner.setAttribute('aria-pressed', String(flipped));
+    }
+    inner.addEventListener('click', flip);
+    inner.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+    });
 
     var mark = el('button', 'word__known', '✓');
     mark.title = 'Я это знаю';
