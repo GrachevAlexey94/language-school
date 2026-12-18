@@ -766,6 +766,8 @@ header, main, footer { position: relative; z-index: 1; }
 .dialog .ru-tr { font-size: .9rem; }
 .gram__ex .ru-tr { font-size: .9rem; }
 .word__face .ru-tr { font-size: .85rem; }
+.en-tr__ipa { font-style: normal; font-family: "Segoe UI", "Arial Unicode MS", "Lucida Sans Unicode", sans-serif; margin-right: .5em; opacity: .85; }
+.en-tr__ipa + .en-tr__ru::before { content: '· '; opacity: .6; }
 .hero__ru { font-size: .85rem; font-style: italic; color: #b4560a; }
 
 /* ===== Личный кабинет ===== */
