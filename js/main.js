@@ -869,7 +869,6 @@
   function setWordsLang(lang) {
     wordsLang = lang;
     wordsLevel = currentLevel(lang);
-    wordsTopic = -1;
     renderWords();
   }
 
@@ -930,12 +929,7 @@
     return card;
   }
 
-  var wordsTopic = -1; // -1 — первая тема, где остались невыученные слова
-  var wordsTopicSel = document.getElementById('words-topic');
-  wordsTopicSel.addEventListener('change', function () {
-    wordsTopic = +wordsTopicSel.value;
-    renderWords();
-  });
+  var wordsOpen = {}; // открытые темы: 'lang:level:index' → true
 
   function topicKnown(theme) {
     return theme.words.filter(function (w) { return state.known[wordsLang + ':' + w[0]] === 1; }).length;
@@ -947,45 +941,60 @@
     levels.forEach(function (name, idx) {
       var chip = el('button', 'level-chip' + (idx === wordsLevel ? ' is-active' : ''), name);
       chip.setAttribute('aria-pressed', String(idx === wordsLevel));
-      chip.addEventListener('click', function () { wordsLevel = idx; wordsTopic = -1; renderWords(); });
+      chip.addEventListener('click', function () { wordsLevel = idx; renderWords(); });
       wordsLevels.appendChild(chip);
     });
 
+    // Темы свёрнуты: карточки появляются только после нажатия на тему
     var themes = COURSE[wordsLang][wordsLevel];
-    if (wordsTopic === -1) {
-      wordsTopic = 0;
-      for (var t = 0; t < themes.length; t++) {
-        if (topicKnown(themes[t]) < themes[t].words.length) { wordsTopic = t; break; }
-      }
-    }
-    wordsTopicSel.innerHTML = '';
-    themes.forEach(function (theme, idx) {
-      var opt = el('option', null, theme.icon + ' ' + theme.title + ' · ' + topicKnown(theme) + '/' + theme.words.length);
-      opt.value = String(idx);
-      wordsTopicSel.appendChild(opt);
-    });
-    var all = el('option', null, 'Все темы уровня (' + levelWords(wordsLang, wordsLevel).length + ' слов)');
-    all.value = '-2';
-    wordsTopicSel.appendChild(all);
-    wordsTopicSel.value = String(wordsTopic);
-
     wordsGrid.innerHTML = '';
     themes.forEach(function (theme, idx) {
-      if (wordsTopic !== -2 && idx !== wordsTopic) return;
-      wordsGrid.appendChild(el('h3', 'words__theme', theme.icon + ' ' + theme.title));
-      theme.words.forEach(function (w) {
-        wordsGrid.appendChild(flipCard({
-          key: wordsLang + ':' + wTerm(wordsLang, w),
-          cls: 'word--' + wordsLang,
-          front: wTerm(wordsLang, w),
-          sub: wReading(wordsLang, w),
-          back: wTr(wordsLang, w),
-          ja: wordsLang === 'jp',
-          en: wordsLang === 'en',
-          hint: 'нажмите, чтобы перевернуть',
-          onChange: updateWordsCount
-        }));
-      });
+      var key = wordsLang + ':' + wordsLevel + ':' + idx;
+      var box = el('div', 'topic');
+      var head = el('button', 'topic__head');
+      head.type = 'button';
+      head.appendChild(el('span', 'topic__icon', theme.icon));
+      head.appendChild(el('span', 'topic__title', theme.title));
+      var count = el('span', 'topic__count');
+      head.appendChild(count);
+      head.appendChild(el('span', 'topic__arrow', '▾'));
+      var cards = el('div', 'words topic__cards');
+      var filled = false;
+
+      function updateCount() {
+        var k = topicKnown(theme);
+        count.textContent = k + '/' + theme.words.length;
+        box.classList.toggle('is-done', k === theme.words.length);
+      }
+      function setOpen(open) {
+        if (open && !filled) {
+          filled = true;
+          theme.words.forEach(function (w) {
+            cards.appendChild(flipCard({
+              key: wordsLang + ':' + wTerm(wordsLang, w),
+              cls: 'word--' + wordsLang,
+              front: wTerm(wordsLang, w),
+              sub: wReading(wordsLang, w),
+              back: wTr(wordsLang, w),
+              ja: wordsLang === 'jp',
+              en: wordsLang === 'en',
+              hint: 'нажмите, чтобы перевернуть',
+              onChange: function () { updateCount(); updateWordsCount(); }
+            }));
+          });
+        }
+        cards.hidden = !open;
+        box.classList.toggle('is-open', open);
+        head.setAttribute('aria-expanded', String(open));
+        if (open) wordsOpen[key] = true; else delete wordsOpen[key];
+      }
+      head.addEventListener('click', function () { setOpen(!box.classList.contains('is-open')); });
+
+      updateCount();
+      box.appendChild(head);
+      box.appendChild(cards);
+      wordsGrid.appendChild(box);
+      setOpen(!!wordsOpen[key]);
     });
     updateWordsCount();
   }
