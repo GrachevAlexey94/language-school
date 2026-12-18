@@ -9,6 +9,7 @@ def load_jp(n, path):
         if not line: continue
         if line.startswith('@'):
             t,icon=line[1:].rsplit(' ',1); cats.append([t,icon,[]]); continue
+        if not cats: cats.append([None,None,[]])
         for it in line.split(';'):
             it=it.strip()
             if not it: continue
@@ -28,6 +29,7 @@ def load_en(path):
         if not line: continue
         if line.startswith('@'):
             t,icon=line[1:].rsplit(' ',1); cats.append([t,icon,[]]); continue
+        if not cats: cats.append([None,None,[]])
         for it in line.split(';'):
             it=it.strip()
             if it:
@@ -49,6 +51,27 @@ def chunk(cats,size=100):
         topics.append({'title':' · '.join(big[:3]),'icon':icons[names.index(big[0])],'words':[w for _,_,w in part]})
     return topics
 
+def kana(s):
+    return ''.join(chr(ord(c)-0x60) if '\u30a1'<=c<='\u30f6' else c for c in s)
+def plain_chunk(cats,name,lang,seen,size=100):
+    # Большой уровень без тем: слова по алфавиту (кана / латиница), темы по 100.
+    ws=[]; mine=set()
+    for w in cats[0][2]:
+        if w[0] in seen or w[0] in mine: continue
+        mine.add(w[0]); ws.append(w)
+    key=(lambda w:kana(w[1] or w[0])) if lang=='jp' else (lambda w:w[0].lower())
+    ws.sort(key=key)
+    n=max(1,round(len(ws)/size)); step=len(ws)/n
+    topics=[]
+    for j in range(n):
+        part=ws[round(j*step):round((j+1)*step)]
+        import unicodedata
+        base=lambda w:unicodedata.normalize('NFD',key(w)[0])[0]
+        a=base(part[0]); b=base(part[-1])
+        if lang=='en': a,b=a.upper(),b.upper()
+        topics.append({'title':'Слова %s · %s'%(name,a if a==b else a+'–'+b),'icon':'📘','words':part})
+    return topics, mine
+
 def write(out_path, jp_files, en_files):
     q=lambda s:"'"+s.replace("\\","\\\\").replace("'","\\'")+"'"
     L=['/* Карточки слов по уровням: все слова бесплатных списков, темы по 100 слов.',
@@ -59,10 +82,16 @@ def write(out_path, jp_files, en_files):
        'window.KITSUNE_CARDS = {']
     for lang,files in (('en',en_files),('jp',jp_files)):
         L.append('  %s: ['%lang)
+        seen=set()
         for lvl in range(5):
             f=files.get(lvl)
             if not f: L.append('    null'+(',' if lvl<4 else '')); continue
-            topics=chunk(load_jp(5-lvl,f) if lang=='jp' else load_en(f))
+            cats=load_jp(5-lvl,f) if lang=='jp' else load_en(f)
+            if cats and cats[0][0] is None:
+                name=('N%d'%(5-lvl)) if lang=='jp' else ['A1','A2','B1','B2','C1'][lvl]
+                topics,mine=plain_chunk(cats,name,lang,seen); seen|=mine
+            else:
+                topics=chunk(cats); seen|={w[0] for t in topics for w in t['words']}
             L.append('    [')
             for j,t in enumerate(topics):
                 ws=', '.join('['+', '.join(q(x) for x in w)+']' for w in t['words'])
