@@ -781,6 +781,37 @@ header, main, footer { position: relative; z-index: 1; }
 .cta h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 800; }
 .cta p { color: var(--muted); font-size: 1.1rem; margin-bottom: 26px; }
 
+/* Живая лиса (js/fox.js): веки и рот поверх логотипа */
+.fox-live { position: relative; display: block; line-height: 0; animation: bob 4s ease-in-out infinite; }
+.fox-live > img { width: 100%; margin: 0; animation: none; }
+.hero__fox .fox-live { width: 180px; cursor: pointer; }
+.cta .fox-live { width: 110px; margin: 0 auto 16px; cursor: pointer; }
+.fox-live__face { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.fox-live__lid { transform: translateY(-44px); }
+.fox-live__mouth { transform-box: fill-box; transform-origin: 50% 0; transform: scale(.4, 0); }
+.fox-live.is-blinking .fox-live__lid { animation: fox-blink .26s ease-in-out; }
+.fox-live.is-yawning .fox-live__lid { animation: fox-yawn-eyes 2.6s ease-in-out; }
+.fox-live.is-yawning .fox-live__mouth { animation: fox-yawn-mouth 2.6s ease-in-out; }
+.fox-live.is-yawning { animation: bob 4s ease-in-out infinite, fox-yawn-head 2.6s ease-in-out; }
+@keyframes fox-blink { 0%, 100% { transform: translateY(-44px); } 45%, 55% { transform: translateY(0); } }
+@keyframes fox-yawn-eyes {
+  0%, 100% { transform: translateY(-44px); }
+  15% { transform: translateY(-14px); }
+  30%, 78% { transform: translateY(0); }
+  90% { transform: translateY(-30px); }
+}
+@keyframes fox-yawn-mouth {
+  0%, 12% { transform: scale(.4, 0); }
+  40%, 66% { transform: scale(1, 1); }
+  52% { transform: scale(1.05, 1.08); }
+  85%, 100% { transform: scale(.4, 0); }
+}
+@keyframes fox-yawn-head {
+  0%, 100% { scale: 1; rotate: 0deg; }
+  45% { scale: 1.04 1.06; rotate: -3deg; }
+  60% { scale: 1.03 1.05; rotate: 2deg; }
+}
+
 @media (max-width: 560px) {
   .options { grid-template-columns: 1fr; }
   .task__q { font-size: 1.15rem; }
@@ -859,6 +890,7 @@ header, main, footer { position: relative; z-index: 1; }
   .hero__visual { height: 300px; max-width: 420px; width: 100%; margin: 0 auto; }
   .hero__fox { width: 170px; height: 170px; }
   .hero__fox img { width: 140px; }
+  .hero__fox .fox-live { width: 140px; }
 
   .section { padding: 70px 0; }
   .section__head { margin-bottom: 40px; }
