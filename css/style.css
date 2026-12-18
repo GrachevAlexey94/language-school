@@ -654,6 +654,64 @@ header, main, footer { position: relative; z-index: 1; }
 .gram__ex { font-size: 1.1rem; }
 .gram__ex small { display: block; color: var(--muted); font-size: .9rem; }
 
+/* ===== Времена английского ===== */
+.tenses { display: grid; gap: 32px; }
+.tenses__group h3 { font-size: 1.2rem; margin-bottom: 4px; }
+.tenses__group > p { color: var(--muted); margin-bottom: 14px; }
+.tenses__list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tense-card {
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 14px 16px; text-align: left;
+  border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 14px;
+  background: #fff; color: var(--text); font: inherit; cursor: pointer;
+  transition: transform .15s, border-color .2s;
+}
+.tense-card:hover { transform: translateY(-2px); border-color: var(--en); }
+.tense-card.is-done { border-color: #86efac; }
+.tense-card__name { font-size: 1.05rem; }
+.tense-card__ru { color: var(--muted); font-size: .9rem; line-height: 1.35; }
+.tense-card__f {
+  margin-top: auto; padding: 3px 8px; border-radius: 8px;
+  background: var(--en-soft); color: var(--en); font-family: inherit; font-size: .85rem; font-weight: 700;
+}
+.tense-card__done { color: #16a34a; font-size: .82rem; font-weight: 700; }
+.tenses__exam { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.tenses__exam p { margin: 0; color: var(--muted); font-weight: 700; }
+
+.tense__box .chapter__h { color: var(--en); }
+.tense__ru { color: var(--muted); font-weight: 700; margin: 0 0 10px; }
+.tense__idea { font-size: 1.08rem; margin: 0; }
+.tense__use { display: grid; gap: 12px; }
+.tense__box .gram { border-left-color: var(--en); }
+.tense-use b { font-size: .95rem; color: var(--muted); }
+.tense__form { display: grid; gap: 8px; }
+.tense-form__row { display: flex; align-items: flex-start; gap: 12px; }
+.tense-form__sign {
+  width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800;
+  background: var(--en); color: #fff;
+}
+.tense-form__text { padding-top: 3px; line-height: 1.5; }
+.tense__markers { margin: 16px 0 0; color: var(--muted); }
+.tense__markers b { color: var(--text); }
+.tense__ex { display: grid; gap: 14px; }
+.tense-ex__en { font-size: 1.1rem; font-weight: 700; }
+.tense-ex .ru-tr { display: block; font-size: .9rem; }
+.tense-ex__ru { color: var(--muted); font-size: .92rem; }
+.tense__tip {
+  margin-top: 22px; padding: 14px 16px; border-radius: 14px;
+  background: #fff7ed; border-left: 4px solid var(--jp);
+}
+.tense__tip b { display: block; margin-bottom: 4px; }
+.tense__tip p { margin: 0; }
+@media (max-width: 1024px) {
+  .tenses__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .tenses__list { grid-template-columns: minmax(0, 1fr); }
+  .tenses__exam .btn { width: 100%; }
+}
+
 /* ===== Окно урока ===== */
 .lesson {
   position: fixed; inset: 0; z-index: 100;

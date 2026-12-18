@@ -94,7 +94,8 @@
       },
       today: today,
       known: known,
-      book: maxMap(local.book, remote.book)
+      book: maxMap(local.book, remote.book),
+      tenses: maxMap(local.tenses, remote.tenses)
     };
   }
   function same(a, b) {

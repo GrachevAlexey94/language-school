@@ -11,7 +11,7 @@
   var state = load();
 
   function load() {
-    var base = { xp: 0, streak: 0, lastDay: null, level: {}, prog: { en: {}, jp: {} }, today: { day: null, n: 0 }, known: {}, book: {} };
+    var base = { xp: 0, streak: 0, lastDay: null, level: {}, prog: { en: {}, jp: {} }, today: { day: null, n: 0 }, known: {}, book: {}, tenses: {} };
     try {
       var saved = JSON.parse(localStorage.getItem(STORE_KEY));
       if (saved) {
@@ -21,6 +21,7 @@
         base.level = saved.level || {};
         base.known = saved.known || {};
         base.book = saved.book || {};
+        base.tenses = saved.tenses || {};
         base.prog = { en: (saved.prog && saved.prog.en) || {}, jp: (saved.prog && saved.prog.jp) || {} };
         base.today = saved.today || base.today;
       }
@@ -1560,6 +1561,168 @@
     });
   });
 
+  /* ===================== Времена английского ===================== */
+  var TENSES = window.KITSUNE_TENSES;
+  var tensesList = document.getElementById('tenses-list');
+  var tenseEl = document.getElementById('tense');
+  var currentTense = -1;
+  var tenseFocus = null;
+
+  function tenseDone(i) { return !!state.tenses[i]; }
+
+  // Английская фраза: озвучка, транскрипция целиком ([IPA] · по-русски) и перевод
+  function tenseExample(en, ru) {
+    var box = el('div', 'tense-ex');
+    var line = el('div', 'tense-ex__en', en);
+    line.lang = 'en';
+    addSpeak(line, en, 'en', 'inline-speak');
+    box.appendChild(line);
+    var ruTr = EN.toRu(en);
+    if (ruTr) {
+      var tr = el('div', 'ru-tr en-tr');
+      var ipa = el('span', 'en-tr__ipa', '[' + EN.toIpa(en.replace(/[?!.,]+$/, '')) + ']');
+      ipa.title = 'Международная транскрипция';
+      tr.appendChild(ipa);
+      var r = el('span', 'en-tr__ru', ruTr);
+      r.lang = 'ru';
+      r.title = 'Как произносится (ударение отмечено знаком ´)';
+      tr.appendChild(r);
+      box.appendChild(tr);
+    }
+    box.appendChild(el('div', 'tense-ex__ru', ru));
+    return box;
+  }
+
+  function renderTenses() {
+    tensesList.innerHTML = '';
+    TENSES.groups.forEach(function (g) {
+      var box = el('div', 'tenses__group');
+      box.appendChild(el('h3', null, g.title));
+      box.appendChild(el('p', null, g.text));
+      var list = el('ol', 'tenses__list');
+      TENSES.tenses.forEach(function (t, i) {
+        if (t.group !== g.id) return;
+        var done = tenseDone(i);
+        var li = el('li');
+        var btn = el('button', 'tense-card' + (done ? ' is-done' : ''));
+        btn.type = 'button';
+        var name = el('b', 'tense-card__name', t.name);
+        name.lang = 'en';
+        btn.appendChild(name);
+        btn.appendChild(el('span', 'tense-card__ru', t.ru));
+        var f = el('code', 'tense-card__f', t.f);
+        f.lang = 'en';
+        btn.appendChild(f);
+        if (done) btn.appendChild(el('span', 'tense-card__done', '✓ пройдено'));
+        btn.addEventListener('click', function () { openTense(i); });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+      tensesList.appendChild(box);
+    });
+    var n = TENSES.tenses.filter(function (t, i) { return tenseDone(i); }).length;
+    document.getElementById('tenses-count').textContent = 'Пройдено тем: ' + n + ' из ' + TENSES.tenses.length;
+  }
+
+  function openTense(i) {
+    var t = TENSES.tenses[i];
+    currentTense = i;
+    tenseFocus = document.activeElement;
+    var group = TENSES.groups.filter(function (g) { return g.id === t.group; })[0];
+    document.getElementById('tense-num').textContent = 'Тема ' + (i + 1) + ' из ' + TENSES.tenses.length + ' · ' + group.title;
+    document.getElementById('tense-title').textContent = t.name;
+    document.getElementById('tense-ru').textContent = t.ru + ' · ' + t.f;
+    document.getElementById('tense-idea').textContent = t.idea;
+
+    var use = document.getElementById('tense-use');
+    use.innerHTML = '';
+    t.use.forEach(function (u) {
+      var card = el('div', 'gram tense-use');
+      card.appendChild(el('b', null, u[0]));
+      card.appendChild(tenseExample(u[1], u[2]));
+      use.appendChild(card);
+    });
+
+    var form = document.getElementById('tense-form');
+    form.innerHTML = '';
+    var names = { '+': 'Утверждение', '−': 'Отрицание', '?': 'Вопрос' };
+    t.form.forEach(function (row) {
+      var r = el('div', 'tense-form__row');
+      var sign = el('span', 'tense-form__sign', row[0]);
+      sign.title = names[row[0]] || '';
+      r.appendChild(sign);
+      var txt = el('span', 'tense-form__text', row[1]);
+      txt.lang = 'en';
+      r.appendChild(txt);
+      form.appendChild(r);
+    });
+    document.getElementById('tense-markers').textContent = t.markers;
+
+    var ex = document.getElementById('tense-ex');
+    ex.innerHTML = '';
+    t.ex.forEach(function (e) { ex.appendChild(tenseExample(e[0], e[1])); });
+
+    var tip = document.getElementById('tense-tip');
+    tip.innerHTML = '';
+    tip.appendChild(el('b', null, '⚠️ Частая ошибка'));
+    tip.appendChild(el('p', null, t.tip));
+
+    document.getElementById('tense-status').textContent = tenseDone(i)
+      ? 'Тема пройдена. Можно повторить упражнения.'
+      : 'Прочитайте объяснение и примеры, затем выполните 8 упражнений.';
+    tenseEl.hidden = false;
+    document.body.classList.add('menu-open');
+    tenseEl.querySelector('.lesson__box').scrollTop = 0;
+    document.getElementById('tense-close').focus();
+  }
+
+  function closeTense() {
+    tenseEl.hidden = true;
+    document.body.classList.remove('menu-open');
+    if (tenseFocus) tenseFocus.focus();
+  }
+
+  // Задания перемешиваются: варианты ответа в случайном порядке
+  function tenseTasks(list) {
+    return list.map(function (t) {
+      if (t.type !== 'choice') return t;
+      var options = shuffle(t.options);
+      return { type: 'choice', q: t.q, options: options, answer: options.indexOf(t.options[t.answer]) };
+    });
+  }
+
+  document.getElementById('tense-close').addEventListener('click', closeTense);
+  tenseEl.addEventListener('click', function (e) { if (e.target === tenseEl) closeTense(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !tenseEl.hidden) closeTense();
+  });
+  document.getElementById('tense-go').addEventListener('click', function () {
+    var i = currentTense;
+    var t = TENSES.tenses[i];
+    closeTense();
+    openLesson({
+      lang: 'en',
+      title: 'Времена · ' + t.name,
+      tasks: tenseTasks(t.tasks),
+      onFinish: function () {
+        var first = !tenseDone(i);
+        state.tenses[i] = 1;
+        renderTenses();
+        return first ? '🎉 Тема «' + t.name + '» пройдена!' : '';
+      }
+    });
+  });
+  document.getElementById('tenses-mix').addEventListener('click', function () {
+    var all = [];
+    TENSES.tenses.forEach(function (t) { all = all.concat(t.tasks); });
+    openLesson({
+      lang: 'en',
+      title: 'Времена · проверка по всем временам',
+      tasks: tenseTasks(shuffle(all).slice(0, 20))
+    });
+  });
+
   /* ===================== Разделы: английский / японский ===================== */
   // На сайте всегда показан один язык. Японское (учебник, азбука) видно только
   // в японском разделе, английское — только в английском.
@@ -1619,5 +1782,6 @@
   kanjiLevel = currentLevel('jp');
   renderKanji();
   renderBook();
+  renderTenses();
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
