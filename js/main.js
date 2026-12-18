@@ -498,17 +498,8 @@
   var pathEl = document.getElementById('path');
   var pathOpenLevel = { en: null, jp: null }; // какой уровень раскрыт (null — текущий)
 
-  document.querySelectorAll('[data-path-lang]').forEach(function (tab) {
-    tab.addEventListener('click', function () { setPathLang(tab.dataset.pathLang); });
-  });
-
   function setPathLang(lang) {
     pathLang = lang;
-    document.querySelectorAll('[data-path-lang]').forEach(function (tab) {
-      var active = tab.dataset.pathLang === lang;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', String(active));
-    });
     renderPath();
   }
 
@@ -850,19 +841,10 @@
   var wordsGrid = document.getElementById('words-grid');
   var wordsLevels = document.getElementById('words-levels');
 
-  document.querySelectorAll('[data-words-lang]').forEach(function (tab) {
-    tab.addEventListener('click', function () { setWordsLang(tab.dataset.wordsLang); });
-  });
-
   function setWordsLang(lang) {
     wordsLang = lang;
     wordsLevel = currentLevel(lang);
     wordsTopic = -1;
-    document.querySelectorAll('[data-words-lang]').forEach(function (tab) {
-      var active = tab.dataset.wordsLang === lang;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', String(active));
-    });
     renderWords();
   }
 
@@ -1186,10 +1168,61 @@
     });
   });
 
+  /* ===================== Разделы: английский / японский ===================== */
+  // На сайте всегда показан один язык. Японское (учебник, азбука) видно только
+  // в японском разделе, английское — только в английском.
+  var LANG_KEY = 'kitsune-lang';
+  var siteLang = null;
+
+  function savedLang() {
+    var fromHash = location.hash.replace('#', '');
+    if (fromHash === 'en' || fromHash === 'jp') return fromHash;
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (saved === 'en' || saved === 'jp') return saved;
+    } catch (e) { /* ignore */ }
+    return 'en';
+  }
+
+  function setSiteLang(lang) {
+    if (lang === siteLang) return;
+    siteLang = lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
+    document.body.classList.remove('lang-en', 'lang-jp');
+    document.body.classList.add('lang-' + lang);
+    document.querySelectorAll('[data-site-lang]').forEach(function (tab) {
+      var active = tab.dataset.siteLang === lang;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-lang-name]').forEach(function (node) {
+      node.textContent = DATA.languages[lang].name;
+    });
+    if (quizLang !== lang) { quizLang = null; showScreen('start'); }
+    setPathLang(lang);
+    setWordsLang(lang);
+  }
+
+  document.querySelectorAll('[data-site-lang]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      setSiteLang(tab.dataset.siteLang);
+      document.getElementById('how').scrollIntoView();
+    });
+  });
+  document.querySelectorAll('[data-set-lang]').forEach(function (link) {
+    link.addEventListener('click', function () { setSiteLang(link.dataset.setLang); });
+  });
+  window.addEventListener('hashchange', function () {
+    var h = location.hash.replace('#', '');
+    if (h === 'en' || h === 'jp') {
+      setSiteLang(h);
+      document.getElementById('langbar').scrollIntoView();
+    }
+  });
+
   /* ===================== Старт ===================== */
   renderStats(false);
-  renderPath();
-  setWordsLang('en');
+  setSiteLang(savedLang());
   renderKana();
   renderBook();
   document.getElementById('year').textContent = new Date().getFullYear();

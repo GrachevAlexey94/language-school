@@ -846,3 +846,37 @@ header, main, footer { position: relative; z-index: 1; }
 @media (max-width: 360px) {
   .logo__text { display: none; }
 }
+
+/* ===== Разделы: английский / японский ===== */
+:root { --langbar-h: 62px; }
+html { scroll-padding-top: calc(var(--header-h) + var(--langbar-h) + 12px); }
+body.lang-en [data-only="jp"],
+body.lang-jp [data-only="en"] { display: none !important; }
+.langbar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 40;
+  height: var(--langbar-h);
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.langbar__inner { height: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.langbar__label { color: var(--muted); font-weight: 600; }
+.langbar__tabs { margin: 0; background: #fff; }
+.langbar__tabs .tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; }
+.langbar__flag {
+  font-size: .75rem; font-weight: 800; letter-spacing: .03em;
+  padding: 2px 6px; border-radius: 6px; background: var(--tint);
+}
+.langbar__tabs .tab.is-active .langbar__flag { background: rgba(255, 255, 255, .2); }
+.lang-pick--single { grid-template-columns: minmax(0, 420px); justify-content: center; }
+/* в английском разделе нет учебника и азбуки: чередуем фон, чтобы секции не сливались */
+body.lang-en #words { background: var(--tint); }
+@media (max-width: 560px) {
+  :root { --langbar-h: 56px; }
+  .langbar__label { display: none; }
+  .langbar__tabs .tab { padding: 8px 14px; }
+}
