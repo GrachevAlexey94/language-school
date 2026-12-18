@@ -282,15 +282,26 @@ header, main, footer { position: relative; z-index: 1; }
 }
 .level-chip.is-active { border-color: var(--jp); background: var(--jp-soft); color: var(--jp); }
 .words__count { text-align: center; color: var(--muted); margin: 8px 0 24px; }
-.words__topic { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; font-weight: 700; }
-.words__topic select {
-  font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 12px;
-  border: 2px solid var(--line); background: #fff; color: var(--text); max-width: 100%;
-}
 .words { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.topics { display: grid; gap: 12px; max-width: 980px; margin: 0 auto; }
+.topic { border: 2px solid var(--line); border-radius: 18px; background: #fff; transition: box-shadow .2s; }
+.topic.is-open { box-shadow: var(--shadow); }
+.topic__head {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 16px 20px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 700; font-size: 1.1rem; color: var(--text); text-align: left;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.topic__icon { font-size: 1.4rem; }
+.topic__title { flex: 1; }
+.topic__count { color: var(--muted); font-size: .95rem; font-weight: 600; }
+.topic.is-done .topic__count { color: #16a34a; }
+.topic__arrow { color: var(--muted); transition: transform .25s; }
+.topic.is-open .topic__arrow { transform: rotate(180deg); }
+.topic__head:focus-visible { outline: 3px solid var(--jp); outline-offset: -3px; border-radius: 16px; }
+.topic__cards { padding: 4px 20px 20px; }
+.topic__cards[hidden] { display: none; }
 .word { -webkit-perspective: 800px; perspective: 800px; position: relative; }
-.words__theme { grid-column: 1 / -1; font-size: 1.15rem; margin: 14px 0 0; }
-.words__theme:first-child { margin-top: 0; }
 .kana__bar { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 16px 0 24px; }
 .kana__bar .words__count { margin: 0; }
 .kana-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 620px; margin: 0 auto; }
@@ -755,6 +766,8 @@ header, main, footer { position: relative; z-index: 1; }
   .steps { grid-template-columns: 1fr; }
   .book { grid-template-columns: minmax(0, 1fr); }
   .words { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .topic__head { padding: 14px 16px; font-size: 1rem; }
+  .topic__cards { padding: 4px 12px 14px; }
   .kana-grid { gap: 8px; }
   .daily { flex-direction: column; align-items: stretch; }
   .nav {
