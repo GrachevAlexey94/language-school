@@ -1011,11 +1011,17 @@ header, main, footer { position: relative; z-index: 1; }
   .logo__text small { display: none; }
   .logo { gap: 6px; }
   .logo img { width: 34px; height: 34px; }
-  .logo__name { padding: 3px 9px 4px; font-size: .82rem; border-width: 1.5px; }
+  .logo__name { padding: 5px 14px 6px; font-size: 1.2rem; }
   .logo__name::before { top: 2px; }
   .stats { gap: 5px; }
   .stats__item { padding: 5px 9px; }
   .burger { margin-left: 0; }
+}
+@media (max-width: 479px) {
+  .logo__name { padding: 4px 12px 5px; font-size: 1.05rem; border-width: 1.5px; }
+}
+@media (max-width: 439px) {
+  .logo__name { padding: 3px 10px 4px; font-size: .88rem; }
 }
 @media (max-width: 389px) {
   .header__inner { gap: 5px; }
