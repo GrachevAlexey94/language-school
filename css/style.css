@@ -167,19 +167,13 @@ header, main, footer { position: relative; z-index: 1; }
 .logo__text { font-size: 1.35rem; font-weight: 800; line-height: 1; display: flex; flex-direction: column; }
 .logo__text small { white-space: nowrap; font-size: .7rem; font-weight: 500; color: var(--muted); letter-spacing: .05em; margin-top: 3px; }
 .logo--light .logo__text small { color: #a9afc2; }
-/* «Кицунэ GO» в одной округлой рамке; «GO» — жирные чёрные буквы, как у наклейки */
+/* «Кицунэ GO» в одной округлой рамке, одним шрифтом */
 .logo__name {
-  display: inline-flex; align-self: flex-start; align-items: center; gap: 7px; white-space: nowrap;
+  display: inline-flex; align-self: flex-start; align-items: center; gap: .28em; white-space: nowrap;
   padding: 4px 12px 5px;
   border: 2px solid var(--text); border-radius: 999px;
   background: #fff; color: var(--text);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
-}
-.logo__go {
-  color: #000;
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 900; font-size: .82em; letter-spacing: .04em;
-  text-shadow: 0 1px 1.5px rgba(0, 0, 0, .18);
 }
 .logo--light .logo__name { border-color: #fff; }
 .footer .logo--light .logo__text .logo__name { color: var(--text); }
@@ -1008,7 +1002,7 @@ header, main, footer { position: relative; z-index: 1; }
   .logo__text small { display: none; }
   .logo { gap: 6px; }
   .logo img { width: 34px; height: 34px; }
-  .logo__name { gap: 3px; padding: 2px 7px 3px; font-size: .82rem; border-width: 1.5px; }
+  .logo__name { padding: 2px 7px 3px; font-size: .82rem; border-width: 1.5px; }
   .stats { gap: 5px; }
   .stats__item { padding: 5px 9px; }
   .burger { margin-left: 0; }
