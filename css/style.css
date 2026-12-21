@@ -167,16 +167,25 @@ header, main, footer { position: relative; z-index: 1; }
 .logo__text { font-size: 1.35rem; font-weight: 800; line-height: 1; display: flex; flex-direction: column; }
 .logo__text small { white-space: nowrap; font-size: .7rem; font-weight: 500; color: var(--muted); letter-spacing: .05em; margin-top: 3px; }
 .logo--light .logo__text small { color: #a9afc2; }
-/* «Кицунэ GO» в одной округлой рамке, одним шрифтом */
+/* «Кицунэ GO» — глянцевая оранжевая «таблетка» с белой надписью */
 .logo__name {
+  position: relative; overflow: hidden; isolation: isolate;
   display: inline-flex; align-self: flex-start; align-items: center; gap: .28em; white-space: nowrap;
-  padding: 4px 12px 5px;
-  border: 2px solid var(--text); border-radius: 999px;
-  background: #fff; color: var(--text);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+  padding: 5px 14px 6px;
+  border: 2px solid #c75a00; border-radius: 999px;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 105%, rgba(255, 178, 90, .75), transparent 70%),
+    linear-gradient(180deg, #ff8a1f 0%, var(--fox) 55%, #d96200 100%);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(120, 50, 0, .45);
+  box-shadow: inset 0 -3px 6px rgba(150, 60, 0, .35), 0 3px 8px rgba(238, 110, 5, .3);
 }
-.logo--light .logo__name { border-color: #fff; }
-.footer .logo--light .logo__text .logo__name { color: var(--text); }
+.logo__name::before {
+  content: ""; position: absolute; left: 7%; right: 7%; top: 3px; height: 42%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .08));
+  pointer-events: none; z-index: -1;
+}
 
 .nav { display: flex; gap: 26px; margin-left: auto; align-items: center; }
 .nav a:not(.btn) {
@@ -1002,14 +1011,15 @@ header, main, footer { position: relative; z-index: 1; }
   .logo__text small { display: none; }
   .logo { gap: 6px; }
   .logo img { width: 34px; height: 34px; }
-  .logo__name { padding: 2px 7px 3px; font-size: .82rem; border-width: 1.5px; }
+  .logo__name { padding: 3px 9px 4px; font-size: .82rem; border-width: 1.5px; }
+  .logo__name::before { top: 2px; }
   .stats { gap: 5px; }
   .stats__item { padding: 5px 9px; }
   .burger { margin-left: 0; }
 }
 @media (max-width: 389px) {
   .header__inner { gap: 5px; }
-  .logo__name { font-size: .74rem; padding: 2px 6px 3px; }
+  .logo__name { font-size: .74rem; padding: 3px 7px 4px; }
   .stats__item { padding: 5px 7px; }
 }
 @media (max-width: 360px) {
